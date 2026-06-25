@@ -14,6 +14,9 @@ MathCelebrity API
 ## Release Notes
 👉 https://api.mathcelebrity.com/release-notes.php
 
+## Status
+[![Better Stack Badge](https://uptime.betterstack.com/status-badges/v1/monitor/2qdhs.svg)](https://uptime.betterstack.com/?utm_source=status_badge)
+
 ---
 
 ## ✨ What This API Does
