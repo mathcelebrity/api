@@ -2,7 +2,7 @@
 openapi: 3.1.0
 info:
   title: MathCelebrity API
-  version: '1.33'
+  version: '1.35'
   description: 'Official API for MathCelebrity math solving, content generation, quizzes, and platform information. Every endpoint accepts both GET and POST. With
     GET, send parameters in the query string; with POST, send them as form data or as a JSON body. Other methods are refused with 403. Every endpoint except /register
     requires an API key sent as "Authorization: Bearer YOUR_API_KEY" or "X-API-Key: YOUR_API_KEY". Apps that act for a MathCelebrity member can use OAuth 2.0 instead,
@@ -913,7 +913,8 @@ paths:
     get:
       operationId: subjects
       summary: Subjects
-      description: Generates a list of all the math subjects covered by the MathCelebrity API
+      description: Returns the math subjects with a definition and the number of calculators in each. Send a subject to get only that one. An unknown subject gives
+        error_code 422 and the list of subjects.
       tags:
       - information
       security:
@@ -940,7 +941,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GenericResponse'
+                $ref: '#/components/schemas/SubjectList'
         '400':
           $ref: '#/components/responses/BadRequest'
         '429':
@@ -951,10 +952,19 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/InsufficientScope'
+      parameters:
+      - name: subject
+        in: query
+        required: false
+        description: A subject name or code, such as "Linear Algebra" or "linear". Capitals and spaces do not matter. Without it, all subjects.
+        schema:
+          type: string
+          maxLength: 100
     post:
       operationId: subjectsPost
       summary: Subjects
-      description: Generates a list of all the math subjects covered by the MathCelebrity API
+      description: Returns the math subjects with a definition and the number of calculators in each. Send a subject to get only that one. An unknown subject gives
+        error_code 422 and the list of subjects.
       tags:
       - information
       security:
@@ -981,7 +991,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GenericResponse'
+                $ref: '#/components/schemas/SubjectList'
         '400':
           $ref: '#/components/responses/BadRequest'
         '429':
@@ -992,6 +1002,33 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/InsufficientScope'
+      requestBody:
+        required: false
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                subject:
+                  type: string
+                  maxLength: 100
+                  description: A subject name or code, such as "Linear Algebra" or "linear". Capitals and spaces do not matter. Without it, all subjects.
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                subject:
+                  type: string
+                  maxLength: 100
+                  description: A subject name or code, such as "Linear Algebra" or "linear". Capitals and spaces do not matter. Without it, all subjects.
+          application/json:
+            schema:
+              type: object
+              properties:
+                subject:
+                  type: string
+                  maxLength: 100
+                  description: A subject name or code, such as "Linear Algebra" or "linear". Capitals and spaces do not matter. Without it, all subjects.
   /products:
     get:
       operationId: products
@@ -1523,7 +1560,8 @@ paths:
     get:
       operationId: standards
       summary: Standards
-      description: Generates educational standards covered by the MathCelebrity API
+      description: 'Returns the math standards of the Common Core and 50 states. The full list is about 7 MB: send a state to get only its standards, or details=no
+        to get only the sets. An unknown state, or a code that two states use, gives error_code 422.'
       tags:
       - information
       security:
@@ -1550,7 +1588,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GenericResponse'
+                $ref: '#/components/schemas/StandardList'
         '400':
           $ref: '#/components/responses/BadRequest'
         '429':
@@ -1561,10 +1599,29 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/InsufficientScope'
+      parameters:
+      - name: state
+        in: query
+        required: false
+        description: A state such as "Texas", the name of a set such as "Common Core", or its code such as "TEKS". Without it, all 51 sets.
+        schema:
+          type: string
+          maxLength: 100
+      - name: details
+        in: query
+        required: false
+        description: Send no to get only the sets, without their standards
+        schema:
+          type: string
+          enum:
+          - 'yes'
+          - 'no'
+          default: 'yes'
     post:
       operationId: standardsPost
       summary: Standards
-      description: Generates educational standards covered by the MathCelebrity API
+      description: 'Returns the math standards of the Common Core and 50 states. The full list is about 7 MB: send a state to get only its standards, or details=no
+        to get only the sets. An unknown state, or a code that two states use, gives error_code 422.'
       tags:
       - information
       security:
@@ -1591,7 +1648,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GenericResponse'
+                $ref: '#/components/schemas/StandardList'
         '400':
           $ref: '#/components/responses/BadRequest'
         '429':
@@ -1602,11 +1659,60 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/InsufficientScope'
+      requestBody:
+        required: false
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                state:
+                  type: string
+                  maxLength: 100
+                  description: A state such as "Texas", the name of a set such as "Common Core", or its code such as "TEKS". Without it, all 51 sets.
+                details:
+                  type: string
+                  enum:
+                  - 'yes'
+                  - 'no'
+                  default: 'yes'
+                  description: Send no to get only the sets, without their standards
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                state:
+                  type: string
+                  maxLength: 100
+                  description: A state such as "Texas", the name of a set such as "Common Core", or its code such as "TEKS". Without it, all 51 sets.
+                details:
+                  type: string
+                  enum:
+                  - 'yes'
+                  - 'no'
+                  default: 'yes'
+                  description: Send no to get only the sets, without their standards
+          application/json:
+            schema:
+              type: object
+              properties:
+                state:
+                  type: string
+                  maxLength: 100
+                  description: A state such as "Texas", the name of a set such as "Common Core", or its code such as "TEKS". Without it, all 51 sets.
+                details:
+                  type: string
+                  enum:
+                  - 'yes'
+                  - 'no'
+                  default: 'yes'
+                  description: Send no to get only the sets, without their standards
   /calculators:
     get:
       operationId: calculators
       summary: Calculators
-      description: Generates a detailed list of all calculators included on MathCelebrity
+      description: 'Returns the calculators with everything they can do: what they solve, example problems, formulas, standards, prerequisites, common mistakes and
+        steps. Send a subject to get only its calculators. The full list is about 1.5 MB. An unknown subject gives error_code 422 and the list of subjects.'
       tags:
       - information
       security:
@@ -1633,7 +1739,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GenericResponse'
+                $ref: '#/components/schemas/CalculatorList'
         '400':
           $ref: '#/components/responses/BadRequest'
         '429':
@@ -1644,10 +1750,20 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/InsufficientScope'
+      parameters:
+      - name: subject
+        in: query
+        required: false
+        description: A subject name or code from /subjects, such as "Linear Algebra" or "linear". Capitals and spaces do not matter. Without it, all calculators.
+        schema:
+          type: string
+          maxLength: 100
+        example: Linear Algebra
     post:
       operationId: calculatorsPost
       summary: Calculators
-      description: Generates a detailed list of all calculators included on MathCelebrity
+      description: 'Returns the calculators with everything they can do: what they solve, example problems, formulas, standards, prerequisites, common mistakes and
+        steps. Send a subject to get only its calculators. The full list is about 1.5 MB. An unknown subject gives error_code 422 and the list of subjects.'
       tags:
       - information
       security:
@@ -1674,7 +1790,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GenericResponse'
+                $ref: '#/components/schemas/CalculatorList'
         '400':
           $ref: '#/components/responses/BadRequest'
         '429':
@@ -1685,6 +1801,33 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/InsufficientScope'
+      requestBody:
+        required: false
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                subject:
+                  type: string
+                  maxLength: 100
+                  description: A subject name or code from /subjects, such as "Linear Algebra" or "linear". Capitals and spaces do not matter. Without it, all calculators.
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                subject:
+                  type: string
+                  maxLength: 100
+                  description: A subject name or code from /subjects, such as "Linear Algebra" or "linear". Capitals and spaces do not matter. Without it, all calculators.
+          application/json:
+            schema:
+              type: object
+              properties:
+                subject:
+                  type: string
+                  maxLength: 100
+                  description: A subject name or code from /subjects, such as "Linear Algebra" or "linear". Capitals and spaces do not matter. Without it, all calculators.
   /trend:
     get:
       operationId: trend
@@ -4435,6 +4578,176 @@ components:
           description: What the word means, in plain text. Null when there is none.
         api_description:
           type: string
+        result:
+          type: string
+    CalculatorList:
+      type: object
+      properties:
+        api_description:
+          type: string
+        subject:
+          type:
+          - object
+          - 'null'
+          description: The subject that was used. Null for all.
+          properties:
+            subject_name:
+              type: string
+            subject_code:
+              type: string
+        calculator_count:
+          type: integer
+        calculator:
+          type: array
+          items:
+            $ref: '#/components/schemas/CalculatorDetails'
+        result:
+          type: string
+    CalculatorDetails:
+      type: object
+      properties:
+        calculator_id:
+          type: string
+          description: For /v1/quizzes and /v1/worksheets, as a number
+        subject_name:
+          type: string
+        subject_code:
+          type: string
+        url:
+          type: string
+          description: The page of the calculator
+        title:
+          type: string
+        description:
+          type: string
+          description: What it does, in plain text
+        grade_level:
+          type: string
+          description: Kindergarten, 1 to 12, High School or College. Empty when it is not known.
+        example_problems:
+          type: array
+          items:
+            type: string
+          description: Problems it reads. The last one is often a hint about what to type.
+        keywords:
+          type: array
+          items:
+            type: string
+        formulas:
+          type: array
+          items:
+            type: string
+          description: Can have HTML, such as <sup>2</sup>
+        common_core_state_standards:
+          type: array
+          items:
+            type: string
+        teks_standards:
+          type: array
+          items:
+            type: string
+          description: Texas
+        best_standards:
+          type: array
+          items:
+            type: string
+          description: Florida
+        ces_standards:
+          type: array
+          items:
+            type: string
+        sol_standards:
+          type: array
+          items:
+            type: string
+          description: Virginia
+        input_fields:
+          type: array
+          items:
+            type: string
+          description: Names of the fields in the page address
+        related_calculators:
+          type: object
+          description: Up to three, under the keys 1, 2 and 3
+          additionalProperties:
+            type: object
+            properties:
+              title:
+                type: string
+              url:
+                type: string
+        real_world_uses:
+          type: array
+          items:
+            type: string
+        prerequisites:
+          type: array
+          items:
+            type: string
+        difficulty:
+          type: string
+          description: Beginner, Intermediate or Advanced
+        common_mistakes:
+          type: array
+          items:
+            type: string
+        calculation_steps:
+          type: array
+          items:
+            type: string
+    SubjectList:
+      type: object
+      properties:
+        api_description:
+          type: string
+        subjects:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              subject_name:
+                type: string
+              subject_code:
+                type: string
+              calculator_count:
+                type: string
+                description: How many calculators /calculators returns for it
+              subject_definition:
+                type: string
+                description: In plain text
+        result:
+          type: string
+    StandardList:
+      type: object
+      properties:
+        standards:
+          type: array
+          items:
+            type: object
+            properties:
+              state_id:
+                type: string
+              standard_name:
+                type: string
+                description: Name of the set
+              standard_code:
+                type: string
+                description: Code of the set, such as TEKS. A few codes are used by two states.
+              standard_count:
+                type: integer
+              standard_details:
+                type: array
+                description: Left out with details=no
+                items:
+                  type: object
+                  properties:
+                    standard_code:
+                      type: string
+                    standard_description:
+                      type: string
+                      description: In plain text
         result:
           type: string
   responses:

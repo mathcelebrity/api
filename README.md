@@ -106,6 +106,9 @@ Programs can read the settings at https://api.mathcelebrity.com/.well-known/oaut
 | `/define` | Defines a math term |
 | `/randomquiz` | A random quiz question |
 | `/anagram` | A math word, its anagram and its definition. Optional: `date` (YYYY-MM-DD) |
+| `/calculators` | All calculators and what they can do. Optional: `subject`, such as `Linear Algebra` |
+| `/subjects` | The math subjects with the number of calculators in each. Optional: `subject` |
+| `/standards` | Education standards of the Common Core and 50 states. Optional: `state`, such as `Texas`, and `details=no` for only the list of sets |
 | `/sudoku` | A sudoku puzzle |
 | `POST /v1/solutions` | Plain-text answer and steps |
 | `POST /v1/quizzes` | 1 to 20 questions of one calculator |
