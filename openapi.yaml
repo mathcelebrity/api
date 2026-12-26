@@ -2,7 +2,7 @@
 openapi: 3.1.0
 info:
   title: MathCelebrity API
-  version: '1.28'
+  version: '1.29'
   description: 'Official API for MathCelebrity math solving, content generation, quizzes, and platform information. Every endpoint accepts both GET and POST. With
     GET, send parameters in the query string; with POST, send them as form data or as a JSON body. Other methods are refused with 403. Every endpoint except /register
     requires an API key sent as "Authorization: Bearer YOUR_API_KEY" or "X-API-Key: YOUR_API_KEY". Apps that act for a MathCelebrity member can use OAuth 2.0 instead,
@@ -3387,6 +3387,9 @@ components:
           type:
           - string
           - 'null'
+        calls:
+          type: integer
+          description: Calls in one pack. Only for a pack
     Product:
       type: object
       required:
