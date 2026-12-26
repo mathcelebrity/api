@@ -2,7 +2,7 @@
 openapi: 3.1.0
 info:
   title: MathCelebrity API
-  version: '1.26'
+  version: '1.27'
   description: 'Official API for MathCelebrity math solving, content generation, quizzes, and platform information. Every endpoint accepts both GET and POST. With
     GET, send parameters in the query string; with POST, send them as form data or as a JSON body. Other methods are refused with 403. Every endpoint except /register
     requires an API key sent as "Authorization: Bearer YOUR_API_KEY" or "X-API-Key: YOUR_API_KEY". Apps that act for a MathCelebrity member can use OAuth 2.0 instead,
@@ -2743,8 +2743,8 @@ paths:
     post:
       operationId: v1CheckoutCreate
       summary: Prepare a checkout
-      description: 'Prepares a Shopify checkout of the yearly plan and returns the link for the buyer. It charges nothing: the buyer checks the final amount and pays
-        in the shop. At most 50 a day for one API key.'
+      description: 'Prepares a checkout of the yearly plan (Shopify) or the monthly plan (Stripe) and returns the link for the buyer. It charges nothing: the buyer
+        checks the final amount and pays there. At most 50 a day for one API key.'
       tags:
       - agents
       security:
@@ -3795,6 +3795,7 @@ components:
           type: string
           enum:
           - mc_web_subscription_yearly
+          - mc_web_subscription_monthly
           description: From /v1/products
       additionalProperties: false
     CheckoutSession:
