@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.mathcelebrity.api/mathcelebrity",
+  "title": "MathCelebrity",
+  "description": "Solve math problems with steps, make quizzes, define terms and find math calculators.",
+  "websiteUrl": "https://www.mathcelebrity.com/agents/",
+  "repository": { "url": "https://github.com/mathcelebrity/api", "source": "github" },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.mathcelebrity.com/mcp",
+      "headers": [
+        { "name": "X-API-Key", "description": "MathCelebrity API key. Not needed when you sign in with OAuth, or for the search tools.", "isRequired": false, "isSecret": true }
+      ]
+    }
+  ]
+}
