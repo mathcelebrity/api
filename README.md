@@ -102,7 +102,7 @@ Programs can read the settings at https://api.mathcelebrity.com/.well-known/oaut
 | Endpoint | What it does |
 |---|---|
 | `/solve` | Solves a math problem with steps |
-| `/random` | A random math problem with steps |
+| `/random` | A random practice problem. Optional: `topic`, `grade`, `difficulty`, `standard` |
 | `/define` | Defines a math term |
 | `/randomquiz` | A random quiz question |
 | `/anagram`, `/sudoku` | Puzzles |

@@ -2,7 +2,7 @@
 openapi: 3.1.0
 info:
   title: MathCelebrity API
-  version: '1.30'
+  version: '1.32'
   description: 'Official API for MathCelebrity math solving, content generation, quizzes, and platform information. Every endpoint accepts both GET and POST. With
     GET, send parameters in the query string; with POST, send them as form data or as a JSON body. Other methods are refused with 403. Every endpoint except /register
     requires an API key sent as "Authorization: Bearer YOUR_API_KEY" or "X-API-Key: YOUR_API_KEY". Apps that act for a MathCelebrity member can use OAuth 2.0 instead,
@@ -196,7 +196,8 @@ paths:
     get:
       operationId: random
       summary: Random Math Problem
-      description: Generates a random math problem step-by-step using the SMART engine.
+      description: Returns one practice problem, chosen at random, with its standards, common mistakes and a link to the worked solution. All parameters are optional.
+        When nothing fits, the reply has error_code 404; a wrong value gives error_code 422.
       tags:
       - generator
       security:
@@ -227,7 +228,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GenericResponse'
+                $ref: '#/components/schemas/PracticeProblem'
         '400':
           $ref: '#/components/responses/BadRequest'
         '429':
@@ -240,10 +241,58 @@ paths:
           $ref: '#/components/responses/InsufficientScope'
         '402':
           $ref: '#/components/responses/PaymentRequired'
+      parameters:
+      - name: topic
+        in: query
+        required: false
+        description: One or a few simple words, such as "ratio"
+        schema:
+          type: string
+          maxLength: 200
+      - name: grade
+        in: query
+        required: false
+        description: 9 to 12 and high school find the same problems
+        schema:
+          type: string
+          enum:
+          - K
+          - '1'
+          - '2'
+          - '3'
+          - '4'
+          - '5'
+          - '6'
+          - '7'
+          - '8'
+          - '9'
+          - '10'
+          - '11'
+          - '12'
+          - high school
+          - college
+      - name: difficulty
+        in: query
+        required: false
+        description: How hard the problem is
+        schema:
+          type: string
+          enum:
+          - beginner
+          - intermediate
+          - advanced
+      - name: standard
+        in: query
+        required: false
+        description: 'A standard code or its start: Common Core (6.RP.A.3), TEKS, BEST, CES or SOL'
+        schema:
+          type: string
+          maxLength: 40
     post:
       operationId: randomPost
       summary: Random Math Problem
-      description: Generates a random math problem step-by-step using the SMART engine.
+      description: Returns one practice problem, chosen at random, with its standards, common mistakes and a link to the worked solution. All parameters are optional.
+        When nothing fits, the reply has error_code 404; a wrong value gives error_code 422.
       tags:
       - generator
       security:
@@ -274,7 +323,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GenericResponse'
+                $ref: '#/components/schemas/PracticeProblem'
         '400':
           $ref: '#/components/responses/BadRequest'
         '429':
@@ -287,6 +336,120 @@ paths:
           $ref: '#/components/responses/InsufficientScope'
         '402':
           $ref: '#/components/responses/PaymentRequired'
+      requestBody:
+        required: false
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                topic:
+                  type: string
+                  maxLength: 200
+                  description: One or a few simple words, such as "ratio"
+                grade:
+                  type: string
+                  enum:
+                  - K
+                  - '1'
+                  - '2'
+                  - '3'
+                  - '4'
+                  - '5'
+                  - '6'
+                  - '7'
+                  - '8'
+                  - '9'
+                  - '10'
+                  - '11'
+                  - '12'
+                  - high school
+                  - college
+                  description: 9 to 12 and high school find the same problems
+                difficulty:
+                  type: string
+                  enum:
+                  - beginner
+                  - intermediate
+                  - advanced
+                standard:
+                  type: string
+                  maxLength: 40
+                  description: 'A standard code or its start: Common Core (6.RP.A.3), TEKS, BEST, CES or SOL'
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                topic:
+                  type: string
+                  maxLength: 200
+                  description: One or a few simple words, such as "ratio"
+                grade:
+                  type: string
+                  enum:
+                  - K
+                  - '1'
+                  - '2'
+                  - '3'
+                  - '4'
+                  - '5'
+                  - '6'
+                  - '7'
+                  - '8'
+                  - '9'
+                  - '10'
+                  - '11'
+                  - '12'
+                  - high school
+                  - college
+                  description: 9 to 12 and high school find the same problems
+                difficulty:
+                  type: string
+                  enum:
+                  - beginner
+                  - intermediate
+                  - advanced
+                standard:
+                  type: string
+                  maxLength: 40
+                  description: 'A standard code or its start: Common Core (6.RP.A.3), TEKS, BEST, CES or SOL'
+          application/json:
+            schema:
+              type: object
+              properties:
+                topic:
+                  type: string
+                  maxLength: 200
+                  description: One or a few simple words, such as "ratio"
+                grade:
+                  type: string
+                  enum:
+                  - K
+                  - '1'
+                  - '2'
+                  - '3'
+                  - '4'
+                  - '5'
+                  - '6'
+                  - '7'
+                  - '8'
+                  - '9'
+                  - '10'
+                  - '11'
+                  - '12'
+                  - high school
+                  - college
+                  description: 9 to 12 and high school find the same problems
+                difficulty:
+                  type: string
+                  enum:
+                  - beginner
+                  - intermediate
+                  - advanced
+                standard:
+                  type: string
+                  maxLength: 40
+                  description: 'A standard code or its start: Common Core (6.RP.A.3), TEKS, BEST, CES or SOL'
   /define:
     get:
       operationId: define
@@ -4125,6 +4288,78 @@ components:
           - 'null'
           format: uri
           description: Payment link for the next pack, for this key only
+    PracticeProblem:
+      type: object
+      properties:
+        random_problem:
+          type: string
+        solution_url:
+          type: string
+          description: The worked solution
+        calculator_id:
+          type: integer
+        title:
+          type: string
+          description: The calculator that solves it
+        subject:
+          type: string
+        grade_level:
+          type: string
+        difficulty_level:
+          type: string
+        common_core_state_standards:
+          type: array
+          items:
+            type: string
+        teks_standards:
+          type: array
+          items:
+            type: string
+        best_standards:
+          type: array
+          items:
+            type: string
+        ces_standards:
+          type: array
+          items:
+            type: string
+        sol_standards:
+          type: array
+          items:
+            type: string
+        keywords:
+          type: array
+          items:
+            type: string
+        prerequisite_skills:
+          type: array
+          items:
+            type: string
+        calculation_steps:
+          type: array
+          items:
+            type: string
+        common_mistakes:
+          type: array
+          items:
+            type: string
+        real_world_uses:
+          type: array
+          items:
+            type: string
+        related_concepts:
+          type: array
+          items:
+            type: string
+        problemID:
+          type: string
+        result:
+          type: string
+        error_code:
+          type: integer
+          description: 'Only when there is no problem: 404 or 422'
+        error:
+          type: string
   responses:
     BadRequest:
       description: Invalid request
