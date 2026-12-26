@@ -2,7 +2,7 @@
 openapi: 3.1.0
 info:
   title: MathCelebrity API
-  version: '1.32'
+  version: '1.33'
   description: 'Official API for MathCelebrity math solving, content generation, quizzes, and platform information. Every endpoint accepts both GET and POST. With
     GET, send parameters in the query string; with POST, send them as form data or as a JSON body. Other methods are refused with 403. Every endpoint except /register
     requires an API key sent as "Authorization: Bearer YOUR_API_KEY" or "X-API-Key: YOUR_API_KEY". Apps that act for a MathCelebrity member can use OAuth 2.0 instead,
@@ -685,7 +685,8 @@ paths:
     get:
       operationId: anagram
       summary: Anagram
-      description: Generates an anagram of a math concept
+      description: Returns a math word, its anagram and its definition. Send a date to get the anagram of that day. Without a date it returns a random one. A day
+        without an anagram gives error_code 404; a wrong date gives error_code 422.
       tags:
       - generator
       security:
@@ -716,7 +717,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GenericResponse'
+                $ref: '#/components/schemas/MathAnagram'
         '400':
           $ref: '#/components/responses/BadRequest'
         '429':
@@ -729,10 +730,20 @@ paths:
           $ref: '#/components/responses/InsufficientScope'
         '402':
           $ref: '#/components/responses/PaymentRequired'
+      parameters:
+      - name: date
+        in: query
+        required: false
+        description: The day, as YYYY-MM-DD, from 2011-01-11 to today. Without it, a random one.
+        schema:
+          type: string
+          format: date
+        example: '2026-12-25'
     post:
       operationId: anagramPost
       summary: Anagram
-      description: Generates an anagram of a math concept
+      description: Returns a math word, its anagram and its definition. Send a date to get the anagram of that day. Without a date it returns a random one. A day
+        without an anagram gives error_code 404; a wrong date gives error_code 422.
       tags:
       - generator
       security:
@@ -763,7 +774,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GenericResponse'
+                $ref: '#/components/schemas/MathAnagram'
         '400':
           $ref: '#/components/responses/BadRequest'
         '429':
@@ -776,6 +787,33 @@ paths:
           $ref: '#/components/responses/InsufficientScope'
         '402':
           $ref: '#/components/responses/PaymentRequired'
+      requestBody:
+        required: false
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                date:
+                  type: string
+                  format: date
+                  description: The day, as YYYY-MM-DD, from 2011-01-11 to today. Without it, a random one.
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                date:
+                  type: string
+                  format: date
+                  description: The day, as YYYY-MM-DD, from 2011-01-11 to today. Without it, a random one.
+          application/json:
+            schema:
+              type: object
+              properties:
+                date:
+                  type: string
+                  format: date
+                  description: The day, as YYYY-MM-DD, from 2011-01-11 to today. Without it, a random one.
   /randomquiz:
     get:
       operationId: randomquiz
@@ -4359,6 +4397,45 @@ components:
           type: integer
           description: 'Only when there is no problem: 404 or 422'
         error:
+          type: string
+    MathAnagram:
+      type: object
+      properties:
+        id:
+          type: string
+        month:
+          type: string
+        day:
+          type: string
+        year:
+          type: string
+        word:
+          type: string
+          description: The math word
+        anagram:
+          type: string
+          description: The same letters, scrambled
+        tstamp:
+          type: integer
+          description: When it was made, in Unix seconds
+        difficulty_score:
+          type:
+          - integer
+          - 'null'
+          description: '0 to 100: up to 33 is easy, up to 66 is medium, above is hard. Null when it was not scored.'
+        concept_id:
+          type:
+          - integer
+          - 'null'
+          description: The MathCelebrity math term
+        definition:
+          type:
+          - string
+          - 'null'
+          description: What the word means, in plain text. Null when there is none.
+        api_description:
+          type: string
+        result:
           type: string
   responses:
     BadRequest:

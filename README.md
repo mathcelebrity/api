@@ -105,7 +105,8 @@ Programs can read the settings at https://api.mathcelebrity.com/.well-known/oaut
 | `/random` | A random practice problem. Optional: `topic`, `grade`, `difficulty`, `standard` |
 | `/define` | Defines a math term |
 | `/randomquiz` | A random quiz question |
-| `/anagram`, `/sudoku` | Puzzles |
+| `/anagram` | A math word, its anagram and its definition. Optional: `date` (YYYY-MM-DD) |
+| `/sudoku` | A sudoku puzzle |
 | `POST /v1/solutions` | Plain-text answer and steps |
 | `POST /v1/quizzes` | 1 to 20 questions of one calculator |
 | `POST /v1/worksheets` | A printable PDF worksheet with an answer key (API key only) |
