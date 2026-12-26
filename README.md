@@ -109,5 +109,6 @@ Programs can read the settings at https://api.mathcelebrity.com/.well-known/oaut
 | `POST /v1/solutions` | Plain-text answer and steps |
 | `POST /v1/quizzes` | 1 to 20 questions of one calculator |
 | `POST /v1/worksheets` | A printable PDF worksheet with an answer key (API key only) |
+| `POST /v1/checkout/sessions` | Prepares a checkout of the yearly plan. The buyer pays in the shop (API key only) |
 
 [openapi.yaml](openapi.yaml) describes all of them. The newest version is always at https://api.mathcelebrity.com/openapi.json.

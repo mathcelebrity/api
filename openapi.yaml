@@ -2,7 +2,7 @@
 openapi: 3.1.0
 info:
   title: MathCelebrity API
-  version: '1.25'
+  version: '1.26'
   description: 'Official API for MathCelebrity math solving, content generation, quizzes, and platform information. Every endpoint accepts both GET and POST. With
     GET, send parameters in the query string; with POST, send them as form data or as a JSON body. Other methods are refused with 403. Every endpoint except /register
     requires an API key sent as "Authorization: Bearer YOUR_API_KEY" or "X-API-Key: YOUR_API_KEY". Apps that act for a MathCelebrity member can use OAuth 2.0 instead,
@@ -2739,6 +2739,151 @@ paths:
                 type: object
         '503':
           $ref: '#/components/responses/OAuthError'
+  /v1/checkout/sessions:
+    post:
+      operationId: v1CheckoutCreate
+      summary: Prepare a checkout
+      description: 'Prepares a Shopify checkout of the yearly plan and returns the link for the buyer. It charges nothing: the buyer checks the final amount and pays
+        in the shop. At most 50 a day for one API key.'
+      tags:
+      - agents
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      x-rate-limit-per-minute: 60
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+            example:
+              offer_id: mc_web_subscription_yearly
+      responses:
+        '201':
+          description: Made
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CheckoutSession'
+                  request_id:
+                    type: string
+                    format: uuid
+        '200':
+          description: The same request was sent before with this Idempotency-Key. This is the first result again.
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CheckoutSession'
+                  request_id:
+                    type: string
+                    format: uuid
+        '400':
+          $ref: '#/components/responses/V1BadRequest'
+        '401':
+          $ref: '#/components/responses/V1AuthRequired'
+        '409':
+          $ref: '#/components/responses/V1Conflict'
+        '415':
+          $ref: '#/components/responses/V1MediaType'
+        '422':
+          $ref: '#/components/responses/V1InvalidInput'
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: A new value for each new request. Send the same value to repeat a request safely.
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9._~-]{16,128}$
+  /v1/checkout/sessions/{checkout_session_id}:
+    get:
+      operationId: v1CheckoutStatus
+      summary: Check a checkout
+      description: Tells whether the buyer has paid. Only the API key that prepared the checkout can read it.
+      tags:
+      - agents
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      x-rate-limit-per-minute: 60
+      parameters:
+      - name: checkout_session_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-f0-9]{32}$
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CheckoutSession'
+                  request_id:
+                    type: string
+                    format: uuid
+        '401':
+          $ref: '#/components/responses/V1AuthRequired'
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+        '404':
+          $ref: '#/components/responses/V1NotFound'
 components:
   securitySchemes:
     BearerAuth:
@@ -3640,6 +3785,125 @@ components:
           type: string
           description: 'Only for an app that asked to stay connected. Each one works once: always keep the newest.'
         scope:
+          type: string
+    CheckoutRequest:
+      type: object
+      required:
+      - offer_id
+      properties:
+        offer_id:
+          type: string
+          enum:
+          - mc_web_subscription_yearly
+          description: From /v1/products
+      additionalProperties: false
+    CheckoutSession:
+      type: object
+      required:
+      - checkout_session_id
+      - status
+      - payment_completed
+      - offer_id
+      - title
+      - quantity
+      - price
+      - tax
+      - pricing_status
+      - amount_paid
+      - renews
+      - merchant
+      - payment_provider
+      - refund_policy_url
+      - checkout_url
+      - status_url
+      - created_at
+      - expires_at
+      - paid_at
+      - next_step
+      properties:
+        checkout_session_id:
+          type: string
+          pattern: ^[a-f0-9]{32}$
+        status:
+          type: string
+          enum:
+          - awaiting_buyer_checkout
+          - paid
+          - expired
+        payment_completed:
+          type: boolean
+          description: True only after the shop has confirmed the payment
+        offer_id:
+          type: string
+        title:
+          type: string
+        quantity:
+          type: integer
+        price:
+          type: object
+          required:
+          - amount_minor
+          - currency
+          - exponent
+          properties:
+            amount_minor:
+              type: integer
+            currency:
+              type: string
+            exponent:
+              type: integer
+        tax:
+          type: 'null'
+          description: Calculated by the shop
+        pricing_status:
+          type: string
+          enum:
+          - estimated
+          - final
+        amount_paid:
+          anyOf:
+          - type: object
+            required:
+            - amount_minor
+            - currency
+            - exponent
+            properties:
+              amount_minor:
+                type: integer
+              currency:
+                type: string
+              exponent:
+                type: integer
+          - type: 'null'
+        renews:
+          type: boolean
+        merchant:
+          type: string
+        payment_provider:
+          type: string
+        refund_policy_url:
+          type: string
+          format: uri
+        checkout_url:
+          anyOf:
+          - type: string
+            format: uri
+          - type: 'null'
+        status_url:
+          type: string
+          format: uri
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        paid_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        next_step:
           type: string
   responses:
     BadRequest:
