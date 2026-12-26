@@ -1,5 +1,3 @@
-# api
-MathCelebrity API
 # MathCelebrity API
 
 🚀 Instant math problem solving, step-by-step explanations, and quiz generation — powered by the MathCelebrity S.M.A.R.T. algorithm.
@@ -58,33 +56,58 @@ Sign up here:
 - Python: https://github.com/mathcelebrity/python-sdk
 - PHP: https://github.com/mathcelebrity/php-sdk
 
-## Install Packages
-- Node.js: `npm install mathcelebrity-sdk`
-- Python: `pip install mathcelebrity`
-- PHP: `composer require mathcelebrity/sdk`
+Each SDK's README says how to install it. All three work with an API key and with OAuth 2.0.
 
-### 2. Example Request
+## Example with an API key
 
 ```bash
 curl https://api.mathcelebrity.com/solve \
   -H "Authorization: Bearer YOUR_API_KEY" \
-  -d "problem=2x+5=15"
+  --data-urlencode "q=2x-9=31"
+```
 
-### 3. Sample JSON Response
+A shortened reply:
+
+```json
 {
-  "problem": "2x + 5 = 15",
-  "solution": "x = 5",
-  "steps": [
-    "Subtract 5 from both sides",
-    "2x = 10",
-    "Divide both sides by 2",
-    "x = 5"
-  ]
+  "title": "Equation and Inequalities",
+  "answer": "x=20",
+  "mathsteps": { "1": "Solve for x", "2": "2x - 9 = 31", "3": "..." },
+  "subject": "Algebra",
+  "grade_level": "High School"
 }
+```
 
-### 4. Core Endpoints
-Endpoint	Description
-/solve	Solve math problems with steps
-/quiz	Generate randomized quizzes
-/random	Get random math problems
-/anagram	Solve and generate math-related word problems
+## OAuth 2.0: apps that work for other people
+
+An app or AI agent can work for a MathCelebrity member without seeing a password or an API key. The member signs in at MathCelebrity, sees what the app wants and chooses Allow or Cancel, and can disconnect it at any time.
+
+1. [Register your app](https://www.mathcelebrity.com/developer-apps.php). It works for your own account at once, and for other people after MathCelebrity has reviewed it.
+2. Send the person to `https://api.mathcelebrity.com/oauth/authorize` (authorization code, PKCE with S256, and a `state`).
+3. Exchange the code at `https://api.mathcelebrity.com/oauth/token`.
+4. Call the API with `Authorization: Bearer ACCESS_TOKEN`.
+
+| Permission | What it opens |
+|---|---|
+| `math:solve` | `/solve`, `/random`, `POST /v1/solutions` |
+| `math:read` | `/define`, `/subjects`, `/calculators`, `/problemoftheday`, `/trend` |
+| `quiz:generate` | `/randomquiz`, `/quiztopics`, `POST /v1/quizzes` |
+| `puzzle:generate` | `/sudoku`, `/anagram` |
+| `catalog:read` | `/products`, `/version`, `/endpoints`, `/capabilities`, `/standards` |
+
+Programs can read the settings at https://api.mathcelebrity.com/.well-known/oauth-authorization-server. The [full guide](https://www.mathcelebrity.com/apidocs.php#oauth) covers refresh tokens, errors and limits.
+
+## Main endpoints
+
+| Endpoint | What it does |
+|---|---|
+| `/solve` | Solves a math problem with steps |
+| `/random` | A random math problem with steps |
+| `/define` | Defines a math term |
+| `/randomquiz` | A random quiz question |
+| `/anagram`, `/sudoku` | Puzzles |
+| `POST /v1/solutions` | Plain-text answer and steps |
+| `POST /v1/quizzes` | 1 to 20 questions of one calculator |
+| `POST /v1/worksheets` | A printable PDF worksheet with an answer key (API key only) |
+
+[openapi.yaml](openapi.yaml) describes all of them. The newest version is always at https://api.mathcelebrity.com/openapi.json.

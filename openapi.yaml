@@ -1,272 +1,3744 @@
+# The same description as https://api.mathcelebrity.com/openapi.json
 openapi: 3.1.0
-
 info:
   title: MathCelebrity API
-  version: 1.0.0
-  description: |
-    Official MathCelebrity API for solving math problems,
-    generating quizzes, educational automation,
-    definitions, anagrams, sudoku puzzles, and more.
-
+  version: '1.25'
+  description: 'Official API for MathCelebrity math solving, content generation, quizzes, and platform information. Every endpoint accepts both GET and POST. With
+    GET, send parameters in the query string; with POST, send them as form data or as a JSON body. Other methods are refused with 403. Every endpoint except /register
+    requires an API key sent as "Authorization: Bearer YOUR_API_KEY" or "X-API-Key: YOUR_API_KEY". Apps that act for a MathCelebrity member can use OAuth 2.0 instead,
+    with an access token in "Authorization: Bearer ACCESS_TOKEN". Send one of the two, never both. If a required parameter is missing, the response has HTTP status
+    200 and a JSON body containing error_code 400. The addresses under /v1 are different: GET gives information and needs no key, POST does something and needs a
+    key, and errors have a matching HTTP status and application/problem+json.'
   contact:
-    name: MathCelebrity
-    url: https://www.mathcelebrity.com
-    email: don@mathcelebrity.com
-
-  externalDocs:
-    description: Official API Documentation
     url: https://www.mathcelebrity.com/apidocs.php
-
 servers:
-  - url: https://api.mathcelebrity.com
-
+- url: https://api.mathcelebrity.com
+  description: Production
 tags:
-  - name: Solve
-    description: Solve math problems
-
-  - name: Quiz
-    description: Generate quizzes
-
-  - name: Random
-    description: Random math generation
-
-  - name: Anagram
-    description: Generate and solve anagrams
-
-  - name: Define
-    description: Define mathematical terms
-
-  - name: Products
-    description: Product and calculator listings
-
-  - name: Subjects
-    description: Educational subject listings
-
-  - name: Sudoku
-    description: Generate sudoku puzzles
-
+- name: generator
+  description: Generator endpoints
+- name: information
+  description: Information endpoints
+- name: quiz
+  description: Quiz endpoints
+- name: register
+  description: Register endpoints
+- name: solver
+  description: Solver endpoints
+- name: agents
+  description: Read-only information for agents, under /v1. No key needed.
+- name: oauth
+  description: 'OAuth 2.0: connect an app to a member account without sharing a password or an API key'
 paths:
-
   /solve:
-    post:
+    get:
+      operationId: solve
+      summary: Solve Math Problem
+      description: Solve a math problem step-by-step using the SMART engine.
       tags:
-        - Solve
-
-      summary: Solve a math problem
-
-      operationId: solveProblem
-
+      - solver
       security:
-        - bearerAuth: []
-
-      requestBody:
-        required: true
-
-        content:
-          application/json:
-            schema:
-              type: object
-
-              properties:
-                problem:
-                  type: string
-                  example: "2x + 5 = 15"
-
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - math:solve
+      x-endpoint-id: 1
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
       responses:
         '200':
           description: Successful response
-
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+              example:
+                title: Equation and Inequalities
+                answer: x=20
+                mathsteps:
+                  '1': Solve for x
+                  '2': 2x - 9 = 31
+                  '3': '...'
+                subject: Algebra
+                grade_level: High School
+                meta:
+                  response_time_ms: 29
+                  lang: en-US
+                  engine: S.M.A.R.T. Algorithm
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+      parameters:
+      - name: q
+        in: query
+        required: true
+        description: The math problem to solve
+        schema:
+          type: string
+        example: 2x-9=31
+    post:
+      operationId: solvePost
+      summary: Solve Math Problem
+      description: Solve a math problem step-by-step using the SMART engine.
+      tags:
+      - solver
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - math:solve
+      x-endpoint-id: 1
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+              example:
+                title: Equation and Inequalities
+                answer: x=20
+                mathsteps:
+                  '1': Solve for x
+                  '2': 2x - 9 = 31
+                  '3': '...'
+                subject: Algebra
+                grade_level: High School
+                meta:
+                  response_time_ms: 29
+                  lang: en-US
+                  engine: S.M.A.R.T. Algorithm
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                q:
+                  type: string
+                  description: The math problem to solve
+                  example: 2x-9=31
+              required:
+              - q
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                q:
+                  type: string
+                  description: The math problem to solve
+                  example: 2x-9=31
+              required:
+              - q
+          application/json:
+            schema:
+              type: object
+              properties:
+                q:
+                  type: string
+                  description: The math problem to solve
+                  example: 2x-9=31
+              required:
+              - q
+  /random:
+    get:
+      operationId: random
+      summary: Random Math Problem
+      description: Generates a random math problem step-by-step using the SMART engine.
+      tags:
+      - generator
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - math:solve
+      x-endpoint-id: 2
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+    post:
+      operationId: randomPost
+      summary: Random Math Problem
+      description: Generates a random math problem step-by-step using the SMART engine.
+      tags:
+      - generator
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - math:solve
+      x-endpoint-id: 2
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+  /define:
+    get:
+      operationId: define
+      summary: Math Definition
+      description: Generates a definition and related formulas of a mathematical concept
+      tags:
+      - generator
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - math:read
+      x-endpoint-id: 3
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+      parameters:
+      - name: word
+        in: query
+        required: true
+        description: The math term to define
+        schema:
+          type: string
+        example: antilog
+    post:
+      operationId: definePost
+      summary: Math Definition
+      description: Generates a definition and related formulas of a mathematical concept
+      tags:
+      - generator
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - math:read
+      x-endpoint-id: 3
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                word:
+                  type: string
+                  description: The math term to define
+                  example: antilog
+              required:
+              - word
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                word:
+                  type: string
+                  description: The math term to define
+                  example: antilog
+              required:
+              - word
+          application/json:
+            schema:
+              type: object
+              properties:
+                word:
+                  type: string
+                  description: The math term to define
+                  example: antilog
+              required:
+              - word
+  /sudoku:
+    get:
+      operationId: sudoku
+      summary: Sudoku
+      description: Generates a sudoku puzzle with hinted fields identified
+      tags:
+      - generator
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - puzzle:generate
+      x-endpoint-id: 4
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+    post:
+      operationId: sudokuPost
+      summary: Sudoku
+      description: Generates a sudoku puzzle with hinted fields identified
+      tags:
+      - generator
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - puzzle:generate
+      x-endpoint-id: 4
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+  /anagram:
+    get:
+      operationId: anagram
+      summary: Anagram
+      description: Generates an anagram of a math concept
+      tags:
+      - generator
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - puzzle:generate
+      x-endpoint-id: 5
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+    post:
+      operationId: anagramPost
+      summary: Anagram
+      description: Generates an anagram of a math concept
+      tags:
+      - generator
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - puzzle:generate
+      x-endpoint-id: 5
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+  /randomquiz:
+    get:
+      operationId: randomquiz
+      summary: Random Quiz
+      description: Generates a random quiz in math with multiple choice options
+      tags:
+      - quiz
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - quiz:generate
+      x-endpoint-id: 6
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+    post:
+      operationId: randomquizPost
+      summary: Random Quiz
+      description: Generates a random quiz in math with multiple choice options
+      tags:
+      - quiz
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - quiz:generate
+      x-endpoint-id: 6
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+  /subjects:
+    get:
+      operationId: subjects
+      summary: Subjects
+      description: Generates a list of all the math subjects covered by the MathCelebrity API
+      tags:
+      - information
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - math:read
+      x-endpoint-id: 7
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+    post:
+      operationId: subjectsPost
+      summary: Subjects
+      description: Generates a list of all the math subjects covered by the MathCelebrity API
+      tags:
+      - information
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - math:read
+      x-endpoint-id: 7
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+  /products:
+    get:
+      operationId: products
+      summary: Products
+      description: Generates a list of all the products sold by MathCelebrity
+      tags:
+      - information
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - catalog:read
+      x-endpoint-id: 8
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+    post:
+      operationId: productsPost
+      summary: Products
+      description: Generates a list of all the products sold by MathCelebrity
+      tags:
+      - information
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - catalog:read
+      x-endpoint-id: 8
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+  /version:
+    get:
+      operationId: version
+      summary: Version
+      description: Returns a list of version/release info for the MathCelebrity API
+      tags:
+      - information
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - catalog:read
+      x-endpoint-id: 9
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+    post:
+      operationId: versionPost
+      summary: Version
+      description: Returns a list of version/release info for the MathCelebrity API
+      tags:
+      - information
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - catalog:read
+      x-endpoint-id: 9
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+  /endpoints:
+    get:
+      operationId: endpoints
+      summary: Endpoints
+      description: Returns a list of MathCelebrity API endpoints and the details about them
+      tags:
+      - information
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - catalog:read
+      x-endpoint-id: 10
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+    post:
+      operationId: endpointsPost
+      summary: Endpoints
+      description: Returns a list of MathCelebrity API endpoints and the details about them
+      tags:
+      - information
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - catalog:read
+      x-endpoint-id: 10
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+  /register:
+    get:
+      operationId: registerGet
+      summary: Register
+      description: Creates an API account and sends a verification email. Opening the link in that email returns the API key.
+      tags:
+      - register
+      security: []
+      x-endpoint-id: 11
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+              example:
+                success: Account Created. Check email to verify your account and receive your API key.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      parameters:
+      - name: email
+        in: query
+        required: true
+        description: Email address for the API account
+        schema:
+          type: string
+          format: email
+    post:
+      operationId: register
+      summary: Register
+      description: Creates an API account and sends a verification email. Opening the link in that email returns the API key.
+      tags:
+      - register
+      security: []
+      x-endpoint-id: 11
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+              example:
+                success: Account Created. Check email to verify your account and receive your API key.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  description: Email address for the API account
+              required:
+              - email
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  description: Email address for the API account
+              required:
+              - email
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  description: Email address for the API account
+              required:
+              - email
+  /quiztopics:
+    get:
+      operationId: quiztopics
+      summary: Quiz Topics
+      description: Generates quiz information by topic including number of questions, linked standards, and keywords
+      tags:
+      - quiz
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - quiz:generate
+      x-endpoint-id: 12
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+    post:
+      operationId: quiztopicsPost
+      summary: Quiz Topics
+      description: Generates quiz information by topic including number of questions, linked standards, and keywords
+      tags:
+      - quiz
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - quiz:generate
+      x-endpoint-id: 12
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+  /capabilities:
+    get:
+      operationId: capabilities
+      summary: Capabilities
+      description: Generates educational and technical capabilities for the MathCelebrity API
+      tags:
+      - information
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - catalog:read
+      x-endpoint-id: 13
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+    post:
+      operationId: capabilitiesPost
+      summary: Capabilities
+      description: Generates educational and technical capabilities for the MathCelebrity API
+      tags:
+      - information
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - catalog:read
+      x-endpoint-id: 13
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+  /standards:
+    get:
+      operationId: standards
+      summary: Standards
+      description: Generates educational standards covered by the MathCelebrity API
+      tags:
+      - information
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - catalog:read
+      x-endpoint-id: 14
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+    post:
+      operationId: standardsPost
+      summary: Standards
+      description: Generates educational standards covered by the MathCelebrity API
+      tags:
+      - information
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - catalog:read
+      x-endpoint-id: 14
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+  /calculators:
+    get:
+      operationId: calculators
+      summary: Calculators
+      description: Generates a detailed list of all calculators included on MathCelebrity
+      tags:
+      - information
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - math:read
+      x-endpoint-id: 15
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+    post:
+      operationId: calculatorsPost
+      summary: Calculators
+      description: Generates a detailed list of all calculators included on MathCelebrity
+      tags:
+      - information
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - math:read
+      x-endpoint-id: 15
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+  /trend:
+    get:
+      operationId: trend
+      summary: Trend
+      description: Generates a 30 day, 7 day, and 1 day top 20 trending calculations
+      tags:
+      - information
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - math:read
+      x-endpoint-id: 16
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+      parameters:
+      - name: days
+        in: query
+        required: true
+        description: The number of days for trend analysis, from 1 to 30
+        schema:
+          type: integer
+        example: 7
+    post:
+      operationId: trendPost
+      summary: Trend
+      description: Generates a 30 day, 7 day, and 1 day top 20 trending calculations
+      tags:
+      - information
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - math:read
+      x-endpoint-id: 16
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                days:
+                  type: integer
+                  description: The number of days for trend analysis, from 1 to 30
+                  example: 7
+              required:
+              - days
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                days:
+                  type: integer
+                  description: The number of days for trend analysis, from 1 to 30
+                  example: 7
+              required:
+              - days
+          application/json:
+            schema:
+              type: object
+              properties:
+                days:
+                  type: integer
+                  description: The number of days for trend analysis, from 1 to 30
+                  example: 7
+              required:
+              - days
+  /problemoftheday:
+    get:
+      operationId: problemoftheday
+      summary: Problem of the Day
+      description: Generates a detailed list of all the problems of the day on MathCelebrity
+      tags:
+      - information
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - math:read
+      x-endpoint-id: 17
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+    post:
+      operationId: problemofthedayPost
+      summary: Problem of the Day
+      description: Generates a detailed list of all the problems of the day on MathCelebrity
+      tags:
+      - information
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - math:read
+      x-endpoint-id: 17
+      x-status: active
+      x-sdk-supported: true
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: Successful response
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+              description: Requests allowed per minute
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+              description: Requests remaining in the current window
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+  /v1/agents/manifest:
+    get:
+      operationId: v1Manifest
+      summary: Addresses of everything under /v1
+      tags:
+      - agents
+      security: []
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            ETag:
+              schema:
+                type: string
           content:
             application/json:
               schema:
                 type: object
-
+                required:
+                - data
+                - request_id
                 properties:
-                  problem:
+                  data:
+                    $ref: '#/components/schemas/Manifest'
+                  request_id:
                     type: string
-
-                  solution:
-                    type: string
-
-                  steps:
-                    type: array
-
-                    items:
-                      type: string
-
-  /quiz:
-    post:
+                    format: uuid
+        '304':
+          description: Not changed (send If-None-Match)
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+  /v1/agents/capabilities:
+    get:
+      operationId: v1Capabilities
+      summary: Groups of actions
       tags:
-        - Quiz
-
-      summary: Generate a quiz
-
-      operationId: generateQuiz
-
-      security:
-        - bearerAuth: []
-
-      requestBody:
+      - agents
+      security: []
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - capabilities
+                    properties:
+                      capabilities:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/AgentCapability'
+                  request_id:
+                    type: string
+                    format: uuid
+        '304':
+          description: Not changed (send If-None-Match)
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+  /v1/agents/actions:
+    get:
+      operationId: v1Actions
+      summary: Actions an agent can use now
+      tags:
+      - agents
+      security: []
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - actions
+                    properties:
+                      actions:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/AgentAction'
+                  request_id:
+                    type: string
+                    format: uuid
+        '304':
+          description: Not changed (send If-None-Match)
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+  /v1/agents/forms:
+    get:
+      operationId: v1Forms
+      summary: Fields and rules of each form
+      tags:
+      - agents
+      security: []
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - forms
+                    properties:
+                      forms:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/AgentForm'
+                  request_id:
+                    type: string
+                    format: uuid
+        '304':
+          description: Not changed (send If-None-Match)
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+  /v1/agents/faqs:
+    get:
+      operationId: v1Faqs
+      summary: Questions and answers
+      tags:
+      - agents
+      security: []
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - faqs
+                    - categories
+                    - total
+                    - next_cursor
+                    properties:
+                      faqs:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/AgentFaq'
+                      categories:
+                        type: array
+                        items:
+                          type: string
+                      total:
+                        type: integer
+                      next_cursor:
+                        type:
+                        - string
+                        - 'null'
+                  request_id:
+                    type: string
+                    format: uuid
+        '304':
+          description: Not changed (send If-None-Match)
+        '422':
+          $ref: '#/components/responses/V1InvalidInput'
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+      parameters:
+      - name: category
+        in: query
         required: false
-
-        content:
-          application/json:
-            schema:
-              type: object
-
-              properties:
-                topic:
-                  type: string
-                  example: "algebra"
-
-                difficulty:
-                  type: string
-                  example: "easy"
-
+        description: Only this category
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        description: Rows on a page
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
+      - name: cursor
+        in: query
+        required: false
+        description: next_cursor from the page before
+        schema:
+          type: string
+  /v1/agents/policies:
+    get:
+      operationId: v1Policies
+      summary: Policy pages with a short summary
+      tags:
+      - agents
+      security: []
+      x-rate-limit-per-minute: 60
       responses:
         '200':
-          description: Quiz generated successfully
-
-  /random:
-    post:
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - policies
+                    properties:
+                      policies:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/AgentPolicy'
+                  request_id:
+                    type: string
+                    format: uuid
+        '304':
+          description: Not changed (send If-None-Match)
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+  /v1/products:
+    get:
+      operationId: v1Products
+      summary: Products, prices and purchase links
       tags:
-        - Random
-
-      summary: Generate a random problem
-
-      operationId: randomProblem
-
-      security:
-        - bearerAuth: []
-
+      - agents
+      security: []
+      x-rate-limit-per-minute: 60
       responses:
         '200':
-          description: Random problem generated
-
-  /anagram:
-    post:
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - products
+                    properties:
+                      products:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Product'
+                  request_id:
+                    type: string
+                    format: uuid
+        '304':
+          description: Not changed (send If-None-Match)
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+  /v1/products/{product_id}:
+    get:
+      operationId: v1Product
+      summary: One product
       tags:
-        - Anagram
-
-      summary: Solve or generate anagrams
-
-      operationId: anagramSolver
-
+      - agents
+      security: []
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Product'
+                  request_id:
+                    type: string
+                    format: uuid
+        '304':
+          description: Not changed (send If-None-Match)
+        '404':
+          $ref: '#/components/responses/V1NotFound'
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+      parameters:
+      - name: product_id
+        in: path
+        required: true
+        schema:
+          type: string
+  /v1/calculators:
+    get:
+      operationId: v1Calculators
+      summary: Find calculators
+      tags:
+      - agents
+      security: []
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - calculators
+                    - total
+                    - next_cursor
+                    properties:
+                      calculators:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Calculator'
+                      total:
+                        type: integer
+                      next_cursor:
+                        type:
+                        - string
+                        - 'null'
+                  request_id:
+                    type: string
+                    format: uuid
+        '304':
+          description: Not changed (send If-None-Match)
+        '422':
+          $ref: '#/components/responses/V1InvalidInput'
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+      parameters:
+      - name: q
+        in: query
+        required: false
+        description: Words to look for. Every word must match.
+        schema:
+          type: string
+          maxLength: 200
+      - name: subject
+        in: query
+        required: false
+        description: Subject name, exactly as returned
+        schema:
+          type: string
+          maxLength: 80
+      - name: limit
+        in: query
+        required: false
+        description: Rows on a page
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
+      - name: cursor
+        in: query
+        required: false
+        description: next_cursor from the page before
+        schema:
+          type: string
+  /v1/status:
+    get:
+      operationId: v1Status
+      summary: Whether the API is working
+      tags:
+      - agents
+      security: []
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ServiceStatus'
+                  request_id:
+                    type: string
+                    format: uuid
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+  /v1/errors:
+    get:
+      operationId: v1Errors
+      summary: Every error code and what to do
+      tags:
+      - agents
+      security: []
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - errors
+                    properties:
+                      errors:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ErrorCode'
+                  request_id:
+                    type: string
+                    format: uuid
+        '304':
+          description: Not changed (send If-None-Match)
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+  /v1/solutions:
+    post:
+      operationId: v1Solve
+      summary: Solve a problem
+      description: Returns the answer and the steps for one math problem, as plain text.
+      tags:
+      - agents
       security:
-        - bearerAuth: []
-
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - math:solve
+      x-rate-limit-per-minute: 60
       requestBody:
         required: true
-
         content:
           application/json:
             schema:
-              type: object
-
-              properties:
-                word:
-                  type: string
-                  example: "triangle"
-
+              $ref: '#/components/schemas/SolutionRequest'
+            example:
+              problem: 2x-9=31
       responses:
         '200':
-          description: Anagram response returned
-
-  /define:
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Solution'
+                  request_id:
+                    type: string
+                    format: uuid
+        '400':
+          $ref: '#/components/responses/V1BadRequest'
+        '401':
+          $ref: '#/components/responses/V1AuthRequired'
+        '415':
+          $ref: '#/components/responses/V1MediaType'
+        '422':
+          $ref: '#/components/responses/V1InvalidInput'
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+        '403':
+          $ref: '#/components/responses/V1InsufficientScope'
+  /v1/quizzes:
     post:
+      operationId: v1Quiz
+      summary: Make a quiz
+      description: Returns 1 to 20 multiple choice questions of one calculator, with the correct choice and a link to the worked solution.
       tags:
-        - Define
-
-      summary: Define a mathematical term
-
-      operationId: defineTerm
-
+      - agents
       security:
-        - bearerAuth: []
-
+      - BearerAuth: []
+      - LegacyApiKey: []
+      - MathCelebrityOAuth:
+        - quiz:generate
+      x-rate-limit-per-minute: 60
       requestBody:
         required: true
-
         content:
           application/json:
             schema:
-              type: object
-
-              properties:
-                term:
-                  type: string
-                  example: "Pythagorean theorem"
-
+              $ref: '#/components/schemas/QuizRequest'
+            example:
+              calculator_id: 1
+              count: 5
       responses:
         '200':
-          description: Definition returned successfully
-
-  /products:
-    get:
-      tags:
-        - Products
-
-      summary: Retrieve product listings
-
-      operationId: getProducts
-
-      security:
-        - bearerAuth: []
-
-      responses:
-        '200':
-          description: Product list returned successfully
-
-  /subjects:
-    get:
-      tags:
-        - Subjects
-
-      summary: Retrieve educational subjects
-
-      operationId: getSubjects
-
-      security:
-        - bearerAuth: []
-
-      responses:
-        '200':
-          description: Subject list returned successfully
-
-  /sudoku:
-    post:
-      tags:
-        - Sudoku
-
-      summary: Generate a sudoku puzzle
-
-      operationId: generateSudoku
-
-      security:
-        - bearerAuth: []
-
-      requestBody:
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Quiz'
+                  request_id:
+                    type: string
+                    format: uuid
+        '400':
+          $ref: '#/components/responses/V1BadRequest'
+        '401':
+          $ref: '#/components/responses/V1AuthRequired'
+        '415':
+          $ref: '#/components/responses/V1MediaType'
+        '422':
+          $ref: '#/components/responses/V1InvalidInput'
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+        '403':
+          $ref: '#/components/responses/V1InsufficientScope'
+      parameters:
+      - name: Idempotency-Key
+        in: header
         required: false
-
+        description: Optional. The same value and the same request give the same questions.
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9._~-]{16,128}$
+  /v1/worksheets:
+    post:
+      operationId: v1Worksheet
+      summary: Make a worksheet
+      description: Makes a printable PDF worksheet with 10 problems of one calculator, and an answer key. At most 200 a day for one API key.
+      tags:
+      - agents
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      x-rate-limit-per-minute: 60
+      requestBody:
+        required: true
         content:
           application/json:
             schema:
+              $ref: '#/components/schemas/WorksheetRequest'
+            example:
+              calculator_id: 1
+              answer_type: multiple_choice
+      responses:
+        '201':
+          description: Made
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Worksheet'
+                  request_id:
+                    type: string
+                    format: uuid
+        '200':
+          description: The same request was sent before with this Idempotency-Key. This is the first result again.
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Worksheet'
+                  request_id:
+                    type: string
+                    format: uuid
+        '400':
+          $ref: '#/components/responses/V1BadRequest'
+        '401':
+          $ref: '#/components/responses/V1AuthRequired'
+        '409':
+          $ref: '#/components/responses/V1Conflict'
+        '415':
+          $ref: '#/components/responses/V1MediaType'
+        '422':
+          $ref: '#/components/responses/V1InvalidInput'
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: A new value for each new request. Send the same value to repeat a request safely.
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9._~-]{16,128}$
+  /v1/school/quotes:
+    post:
+      operationId: v1SchoolQuote
+      summary: Request a school quote
+      description: Saves the contact details and returns an official quote with PDF links. Use it only after the person has checked every detail and asked for the
+        quote. It does not place an order. At most 10 a day for one API key. Without a key, use the form in a browser.
+      tags:
+      - agents
+      security:
+      - BearerAuth: []
+      - LegacyApiKey: []
+      x-rate-limit-per-minute: 60
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchoolQuoteRequest'
+            example:
+              school_name: Example School
+              contact_name: Pat Example
+              email: pat@example.com
+              license_type: School License
+              students: 200
+              term: 1
+              agree: true
+      responses:
+        '201':
+          description: Made
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    $ref: '#/components/schemas/SchoolQuote'
+                  request_id:
+                    type: string
+                    format: uuid
+        '200':
+          description: The same request was sent before with this Idempotency-Key. This is the first result again.
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    $ref: '#/components/schemas/SchoolQuote'
+                  request_id:
+                    type: string
+                    format: uuid
+        '400':
+          $ref: '#/components/responses/V1BadRequest'
+        '401':
+          $ref: '#/components/responses/V1AuthRequired'
+        '409':
+          $ref: '#/components/responses/V1Conflict'
+        '415':
+          $ref: '#/components/responses/V1MediaType'
+        '422':
+          $ref: '#/components/responses/V1InvalidInput'
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: A new value for each new request. Send the same value to repeat a request safely.
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9._~-]{16,128}$
+  /oauth/authorize:
+    get:
+      operationId: oauthAuthorize
+      summary: Ask a member to connect an app
+      description: Open this in the member's browser. The member signs in on www.mathcelebrity.com, answers there and returns to redirect_uri with code, state and
+        iss, or with error. Send no field twice.
+      tags:
+      - oauth
+      security: []
+      parameters:
+      - name: response_type
+        in: query
+        required: true
+        description: Always code
+        schema:
+          type: string
+          enum:
+          - code
+      - name: client_id
+        in: query
+        required: true
+        description: The client ID of your app
+        schema:
+          type: string
+      - name: redirect_uri
+        in: query
+        required: true
+        description: Exactly one of your registered return addresses
+        schema:
+          type: string
+      - name: scope
+        in: query
+        required: true
+        description: Permissions, separated by spaces
+        schema:
+          type: string
+      - name: state
+        in: query
+        required: true
+        description: A random value that you check when the member returns
+        schema:
+          type: string
+      - name: code_challenge
+        in: query
+        required: true
+        description: Base64url of the SHA-256 of your code_verifier
+        schema:
+          type: string
+      - name: code_challenge_method
+        in: query
+        required: true
+        description: Only S256
+        schema:
+          type: string
+          enum:
+          - S256
+      - name: resource
+        in: query
+        required: false
+        description: https://api.mathcelebrity.com, if sent
+        schema:
+          type: string
+      responses:
+        '302':
+          description: To the question for the member, or back to redirect_uri with error
+        '400':
+          description: A page for the member. Used when the app or the return address is wrong, so that nobody is sent to an unknown address.
+          content:
+            text/html:
+              schema:
+                type: string
+        '503':
+          description: OAuth is switched off at the moment
+  /oauth/token:
+    post:
+      operationId: oauthToken
+      summary: Get or renew an access token
+      description: Send form fields, not JSON. A confidential app signs in with HTTP Basic (client ID and secret). A public app sends client_id as a field. Access
+        tokens work for 10 minutes.
+      tags:
+      - oauth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
               type: object
-
+              required:
+              - grant_type
               properties:
-                difficulty:
+                grant_type:
                   type: string
-                  example: "medium"
-
+                  enum:
+                  - authorization_code
+                  - refresh_token
+                  - client_credentials
+                client_id:
+                  type: string
+                  description: Public apps only
+                code:
+                  type: string
+                redirect_uri:
+                  type: string
+                code_verifier:
+                  type: string
+                refresh_token:
+                  type: string
+                scope:
+                  type: string
+                resource:
+                  type: string
       responses:
         '200':
-          description: Sudoku puzzle generated successfully
-
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OAuthToken'
+        '400':
+          $ref: '#/components/responses/OAuthError'
+        '401':
+          $ref: '#/components/responses/OAuthError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/OAuthError'
+  /oauth/revoke:
+    post:
+      operationId: oauthRevoke
+      summary: End a connection
+      description: Ends the connection the token belongs to. The reply is also 200 for an unknown token. The app signs in as at /oauth/token.
+      tags:
+      - oauth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+              - token
+              properties:
+                token:
+                  type: string
+                client_id:
+                  type: string
+                  description: Public apps only
+      responses:
+        '200':
+          description: Done
+        '401':
+          $ref: '#/components/responses/OAuthError'
+        '503':
+          $ref: '#/components/responses/OAuthError'
+  /.well-known/oauth-authorization-server:
+    get:
+      operationId: oauthServer
+      summary: Addresses and abilities of the OAuth server
+      tags:
+      - oauth
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+        '503':
+          $ref: '#/components/responses/OAuthError'
+  /.well-known/oauth-protected-resource:
+    get:
+      operationId: oauthResource
+      summary: Which OAuth server protects the API
+      tags:
+      - oauth
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+        '503':
+          $ref: '#/components/responses/OAuthError'
 components:
-
   securitySchemes:
-
-    bearerAuth:
+    BearerAuth:
       type: http
       scheme: bearer
-      bearerFormat: APIKey
+      description: MathCelebrity API key. Register with POST /register, then open the link in the verification email to receive the key.
+    LegacyApiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: The same MathCelebrity API key in its own header.
+    MathCelebrityOAuth:
+      type: oauth2
+      description: Authorization code with PKCE (S256 only) and a state value are required. An app is registered at https://www.mathcelebrity.com/developer-apps.php
+        and works for other people after MathCelebrity has reviewed it. Client credentials are for confidential apps that MathCelebrity has allowed to use them.
+      flows:
+        authorizationCode:
+          authorizationUrl: https://api.mathcelebrity.com/oauth/authorize
+          tokenUrl: https://api.mathcelebrity.com/oauth/token
+          refreshUrl: https://api.mathcelebrity.com/oauth/token
+          scopes:
+            math:solve: Submit math problems for step-by-step solutions
+            math:read: Read definitions, subjects, calculators and public learning content
+            quiz:generate: Create practice questions and quizzes
+            puzzle:generate: Create math puzzles such as Sudoku and anagrams
+            catalog:read: Read the public product and API catalog
+        clientCredentials:
+          tokenUrl: https://api.mathcelebrity.com/oauth/token
+          scopes:
+            math:solve: Submit math problems for step-by-step solutions
+            math:read: Read definitions, subjects, calculators and public learning content
+            quiz:generate: Create practice questions and quizzes
+            puzzle:generate: Create math puzzles such as Sudoku and anagrams
+            catalog:read: Read the public product and API catalog
+  schemas:
+    GenericResponse:
+      type: object
+      description: Endpoint-specific JSON response. Output fields were not defined in the source database.
+      additionalProperties: true
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        error_code:
+          type: integer
+      required:
+      - error
+      additionalProperties: true
+    Problem:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      - code
+      - detail
+      - request_id
+      - retryable
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+        detail:
+          type: string
+        request_id:
+          type: string
+          format: uuid
+        retryable:
+          type: boolean
+        errors:
+          type: array
+          items:
+            type: object
+            required:
+            - field
+            - code
+            - message
+            properties:
+              field:
+                type: string
+              code:
+                type: string
+              message:
+                type: string
+    AgentCapability:
+      type: object
+      required:
+      - capability_key
+      - title
+      - description
+      - availability
+      - documentation_url
+      - revision
+      - actions
+      properties:
+        capability_key:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        availability:
+          type: string
+          enum:
+          - available
+          - deprecated
+        documentation_url:
+          type:
+          - string
+          - 'null'
+        revision:
+          type: integer
+        actions:
+          type: array
+          items:
+            type: string
+    AgentAction:
+      type: object
+      required:
+      - action_key
+      - capability_key
+      - title
+      - description
+      - http_method
+      - endpoint_path
+      - browser_url
+      - authentication
+      - approval_policy
+      - effect_type
+      - input_schema
+      - output_schema
+      - availability
+      - revision
+      - idempotency_required
+      properties:
+        action_key:
+          type: string
+        capability_key:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        http_method:
+          type:
+          - string
+          - 'null'
+        endpoint_path:
+          type:
+          - string
+          - 'null'
+        browser_url:
+          type:
+          - string
+          - 'null'
+        authentication:
+          type: string
+          enum:
+          - none
+          - api_key
+        approval_policy:
+          type: string
+          enum:
+          - none
+          - explicit
+          - provider_handoff
+        effect_type:
+          type: string
+          enum:
+          - read
+          - create
+          - communication
+          - financial
+        input_schema:
+          type: object
+          description: JSON Schema
+        output_schema:
+          type: object
+          description: JSON Schema
+        availability:
+          type: string
+          enum:
+          - available
+          - deprecated
+        revision:
+          type: integer
+        idempotency_required:
+          type: boolean
+        oauth_scope:
+          type: string
+          description: Present when an OAuth access token with this permission works in place of an API key
+    AgentForm:
+      type: object
+      required:
+      - form_key
+      - action_key
+      - title
+      - description
+      - browser_url
+      - api_path
+      - http_method
+      - approval_policy
+      - financial_commitment
+      - input_schema
+      - result
+      - availability
+      - revision
+      properties:
+        form_key:
+          type: string
+        action_key:
+          type:
+          - string
+          - 'null'
+        title:
+          type: string
+        description:
+          type: string
+        browser_url:
+          type:
+          - string
+          - 'null'
+        api_path:
+          type:
+          - string
+          - 'null'
+        http_method:
+          type: string
+        approval_policy:
+          type: string
+        financial_commitment:
+          type: boolean
+        input_schema:
+          type: object
+          description: JSON Schema
+        result:
+          type: string
+        availability:
+          type: string
+          enum:
+          - available
+          - deprecated
+        revision:
+          type: integer
+    AgentFaq:
+      type: object
+      required:
+      - faq_key
+      - category
+      - question
+      - answer
+      - related_action
+      - source_url
+      - requires_authentication
+      - requires_approval
+      - locale
+      - reviewed_at
+      properties:
+        faq_key:
+          type: string
+        category:
+          type: string
+        question:
+          type: string
+        answer:
+          type: string
+        related_action:
+          type:
+          - string
+          - 'null'
+        source_url:
+          type: string
+          format: uri
+        requires_authentication:
+          type: boolean
+        requires_approval:
+          type: boolean
+        locale:
+          type: string
+        reviewed_at:
+          type: string
+          format: date
+    AgentPolicy:
+      type: object
+      required:
+      - policy_key
+      - title
+      - summary
+      - url
+      properties:
+        policy_key:
+          type: string
+        title:
+          type: string
+        summary:
+          type: string
+        url:
+          type: string
+          format: uri
+    Offer:
+      type: object
+      required:
+      - offer_id
+      - price
+      - per
+      - purchase_url
+      properties:
+        offer_id:
+          type: string
+        price:
+          type: object
+          required:
+          - amount_minor
+          - currency
+          - exponent
+          properties:
+            amount_minor:
+              type: integer
+              description: Whole cents for USD
+            currency:
+              type: string
+            exponent:
+              type: integer
+        per:
+          type: string
+          enum:
+          - call
+          - month
+          - year
+        purchase_url:
+          type:
+          - string
+          - 'null'
+    Product:
+      type: object
+      required:
+      - product_id
+      - name
+      - type
+      - description
+      - features
+      - offers
+      - free_trial
+      - refund_policy_url
+      - payment
+      - last_updated
+      properties:
+        product_id:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+        description:
+          type: string
+        features:
+          type: array
+          items:
+            type: string
+        offers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Offer'
+        free_trial:
+          type: boolean
+        refund_policy_url:
+          type:
+          - string
+          - 'null'
+        payment:
+          type: string
+        last_updated:
+          type:
+          - string
+          - 'null'
+    Calculator:
+      type: object
+      required:
+      - calculator_id
+      - title
+      - subject
+      - url
+      - description
+      - grade_level
+      - examples
+      properties:
+        calculator_id:
+          type: integer
+        title:
+          type: string
+        subject:
+          type: string
+        url:
+          type: string
+          format: uri
+        description:
+          type: string
+        grade_level:
+          type: string
+        examples:
+          type: array
+          items:
+            type: string
+    Manifest:
+      type: object
+      required:
+      - schema_version
+      - business
+      - documentation_url
+      - api_base
+      - openapi_url
+      - status_url
+      - resources
+      - access
+      - rate_limit_per_minute
+      - delegated_authentication
+      - checkout
+      - environment
+      properties:
+        schema_version:
+          type: string
+        business:
+          type: string
+        documentation_url:
+          type: string
+        api_base:
+          type: string
+        openapi_url:
+          type: string
+        status_url:
+          type: string
+        resources:
+          type: object
+          additionalProperties:
+            type: string
+        access:
+          type: string
+        rate_limit_per_minute:
+          type: integer
+        delegated_authentication:
+          type: string
+        checkout:
+          type: string
+        environment:
+          type: string
+        oauth:
+          type: object
+          description: Only when delegated_authentication is oauth2
+          required:
+          - issuer
+          - metadata_url
+          - app_registration_url
+          - scopes
+          properties:
+            issuer:
+              type: string
+            metadata_url:
+              type: string
+            app_registration_url:
+              type: string
+            scopes:
+              type: array
+              items:
+                type: string
+    ServiceStatus:
+      type: object
+      required:
+      - status
+      - version
+      - time
+      - status_page
+      properties:
+        status:
+          const: ok
+        version:
+          type: string
+        time:
+          type: string
+          format: date-time
+        status_page:
+          type: string
+    ErrorCode:
+      type: object
+      required:
+      - id
+      - code
+      - status
+      - title
+      - what_to_do
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        status:
+          type: integer
+        title:
+          type: string
+        what_to_do:
+          type: string
+    Solution:
+      type: object
+      required:
+      - problem
+      - answer
+      - steps
+      - calculator
+      - subject
+      - grade_level
+      - method
+      - check
+      properties:
+        problem:
+          type: string
+        answer:
+          type: string
+        steps:
+          type: array
+          items:
+            type: string
+        calculator:
+          type: string
+        subject:
+          type: string
+        grade_level:
+          type: string
+        method:
+          type: string
+        check:
+          type: string
+    SolutionRequest:
+      type: object
+      required:
+      - problem
+      properties:
+        problem:
+          type: string
+          maxLength: 500
+          description: One math problem
+          examples:
+          - 2x-9=31
+    Quiz:
+      type: object
+      required:
+      - calculator_id
+      - calculator
+      - question_count
+      - questions
+      properties:
+        calculator_id:
+          type: integer
+        calculator:
+          type: string
+        question_count:
+          type: integer
+        questions:
+          type: array
+          items:
+            type: object
+            required:
+            - question_id
+            - question
+            - choices
+            - correct_choice
+            - solution_url
+            properties:
+              question_id:
+                type: integer
+              question:
+                type: string
+              choices:
+                type: object
+                required:
+                - A
+                - B
+                - C
+                - D
+                properties:
+                  A:
+                    type: string
+                  B:
+                    type: string
+                  C:
+                    type: string
+                  D:
+                    type: string
+              correct_choice:
+                type: string
+                enum:
+                - A
+                - B
+                - C
+                - D
+              solution_url:
+                type: string
+                format: uri
+    QuizRequest:
+      type: object
+      required:
+      - calculator_id
+      properties:
+        calculator_id:
+          type: integer
+          minimum: 1
+          description: From /v1/calculators
+        count:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 5
+    Worksheet:
+      type: object
+      required:
+      - worksheet_id
+      - calculator_id
+      - title
+      - answer_type
+      - problem_count
+      - student_url
+      - answer_key_url
+      - download_url
+      - format
+      - terms
+      properties:
+        worksheet_id:
+          type: integer
+        calculator_id:
+          type: integer
+        title:
+          type: string
+        answer_type:
+          type: string
+        problem_count:
+          type: integer
+        student_url:
+          type: string
+          format: uri
+        answer_key_url:
+          type: string
+          format: uri
+        download_url:
+          type: string
+          format: uri
+        format:
+          type: string
+        terms:
+          type: string
+    WorksheetRequest:
+      type: object
+      required:
+      - calculator_id
+      properties:
+        calculator_id:
+          type: integer
+          minimum: 1
+          description: From /v1/calculators
+        answer_type:
+          type: string
+          enum:
+          - multiple_choice
+          - free_response
+          default: multiple_choice
+    SchoolQuote:
+      type: object
+      required:
+      - quote_number
+      - status
+      - license_type
+      - students
+      - years
+      - subtotal
+      - discount
+      - tax
+      - total
+      - created
+      - valid_until
+      - quote_pdf_url
+      - invoice_pdf_url
+      - is_order
+      - next_step
+      properties:
+        quote_number:
+          type: string
+        status:
+          type: string
+        license_type:
+          type: string
+        students:
+          type: integer
+        years:
+          type: integer
+        subtotal:
+          type: object
+          required:
+          - amount_minor
+          - currency
+          - exponent
+          properties:
+            amount_minor:
+              type: integer
+              description: Whole cents for USD
+            currency:
+              type: string
+            exponent:
+              type: integer
+        discount:
+          type: object
+          required:
+          - amount_minor
+          - currency
+          - exponent
+          properties:
+            amount_minor:
+              type: integer
+              description: Whole cents for USD
+            currency:
+              type: string
+            exponent:
+              type: integer
+        tax:
+          type: object
+          required:
+          - amount_minor
+          - currency
+          - exponent
+          properties:
+            amount_minor:
+              type: integer
+              description: Whole cents for USD
+            currency:
+              type: string
+            exponent:
+              type: integer
+        total:
+          type: object
+          required:
+          - amount_minor
+          - currency
+          - exponent
+          properties:
+            amount_minor:
+              type: integer
+              description: Whole cents for USD
+            currency:
+              type: string
+            exponent:
+              type: integer
+        created:
+          type: string
+          format: date
+        valid_until:
+          type: string
+          format: date
+        quote_pdf_url:
+          type: string
+          format: uri
+        invoice_pdf_url:
+          type: string
+          format: uri
+        is_order:
+          type: boolean
+        next_step:
+          type: string
+    SchoolQuoteRequest:
+      type: object
+      required:
+      - school_name
+      - contact_name
+      - email
+      - license_type
+      - students
+      - term
+      - agree
+      properties:
+        school_name:
+          type: string
+          description: School or organization
+          maxLength: 200
+        contact_name:
+          type: string
+          description: Contact person
+          maxLength: 100
+        title:
+          type: string
+          description: Job title
+          maxLength: 100
+        email:
+          type: string
+          description: Contact's email
+          format: email
+          maxLength: 150
+        phone:
+          type: string
+          description: Phone number
+          maxLength: 30
+        address:
+          type: string
+          description: Street address
+          maxLength: 200
+        city:
+          type: string
+          maxLength: 100
+        state:
+          type: string
+          maxLength: 40
+        zipcode:
+          type: string
+          maxLength: 20
+        license_type:
+          type: string
+          description: Kind of license
+          enum:
+          - Individual Teacher
+          - School License
+          - District License
+          - Homeschool Organization
+          - ESA Purchase
+          - Other
+        students:
+          type: integer
+          minimum: 1
+          description: Number of students
+          maximum: 500000
+        teachers:
+          type: integer
+          minimum: 1
+          description: Number of teachers
+          maximum: 100000
+        term:
+          type: integer
+          enum:
+          - 1
+          - 2
+          - 3
+          description: Years
+        start_date:
+          type: string
+          description: Start date
+          format: date
+        purchase_order:
+          type: string
+          description: Purchase order number
+          maxLength: 100
+        funding:
+          type: string
+          description: Where the money comes from
+          enum:
+          - General Fund
+          - Title I
+          - ESSER
+          - State Funding
+          - ESA
+          - Grant
+          - Other
+        notes:
+          type: string
+          description: Anything else that helps prepare the quote
+          maxLength: 2000
+        agree:
+          type: boolean
+          const: true
+          description: The person certifies that the information is accurate and asks for an official quote
+    OAuthError:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: string
+          examples:
+          - invalid_grant
+        error_description:
+          type: string
+    OAuthToken:
+      type: object
+      required:
+      - access_token
+      - token_type
+      - expires_in
+      - scope
+      properties:
+        access_token:
+          type: string
+        token_type:
+          type: string
+          enum:
+          - Bearer
+        expires_in:
+          type: integer
+          description: Seconds, about 600
+        refresh_token:
+          type: string
+          description: 'Only for an app that asked to stay connected. Each one works once: always keep the newest.'
+        scope:
+          type: string
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Missing or invalid API key
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TooManyRequests:
+      description: Rate limit exceeded
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+          description: Seconds to wait before retrying
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    V1InvalidInput:
+      description: A field has a wrong value
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    V1NotFound:
+      description: Nothing at this address
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    V1Unavailable:
+      description: Try again later
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    V1TooManyRequests:
+      description: More than 60 calls in a minute
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+          description: Seconds to wait
+    V1BadRequest:
+      description: The body is not one JSON object
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    V1AuthRequired:
+      description: Send an active API key
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    V1Conflict:
+      description: The Idempotency-Key was used for a request with other values
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    V1MediaType:
+      description: Send application/json
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InsufficientScope:
+      description: The access token does not have the permission this address needs. The WWW-Authenticate header names it.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/OAuthError'
+    V1InsufficientScope:
+      description: The access token does not have the permission this address needs. The WWW-Authenticate header names it.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    OAuthError:
+      description: The request was refused. error says why, in the words of RFC 6749.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/OAuthError'
