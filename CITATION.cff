@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you refer to the MathCelebrity API or MCP server, please cite this documentation."
+title: "MathCelebrity REST API and MCP Server: Public Integration Documentation"
+authors:
+  - name: "MathCelebrity"
+url: "https://www.mathcelebrity.com/apidocs.php"
+repository: "https://github.com/mathcelebrity/api"
+abstract: "Public documentation, OpenAPI description and MCP manifest for the hosted MathCelebrity math API. The program behind the API is not part of this repository."
+keywords:
+  - mathematics
+  - math-api
+  - openapi
+  - model-context-protocol
+  - educational-technology
+preferred-citation:
+  type: report
+  title: "MathCelebrity REST API and MCP Server: Public Integration Documentation"
+  authors:
+    - name: "MathCelebrity"
+  url: "https://www.mathcelebrity.com/apidocs.php"

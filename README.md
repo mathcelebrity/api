@@ -151,3 +151,7 @@ Programs can read the settings at https://api.mathcelebrity.com/.well-known/oaut
 | `https://api.mathcelebrity.com/mcp` | [MCP server](https://www.mathcelebrity.com/agents/#mcp) for AI assistants |
 
 [openapi.yaml](openapi.yaml) describes all of them. The newest version is always at https://api.mathcelebrity.com/openapi.json.
+
+## How to cite
+
+Use the details in [CITATION.cff](CITATION.cff), or "Cite this repository" in the About box on GitHub. This repository is documentation. The API itself is a hosted service. If you name an API version, take it from the [release notes](https://api.mathcelebrity.com/release-notes.php).
