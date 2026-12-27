@@ -30,6 +30,39 @@ All responses are generated in **under 1 second** using a proprietary pattern-re
 
 ---
 
+## MCP server for AI assistants
+
+MathCelebrity has a hosted [Model Context Protocol](https://modelcontextprotocol.io) server, so an AI assistant can solve problems, make quizzes and look up standards with fixed rules. There is nothing to install.
+
+```
+https://api.mathcelebrity.com/mcp
+```
+
+**Claude Code:** set `MATHCELEBRITY_API_KEY` in your environment and add this to `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "mathcelebrity": {
+      "type": "http",
+      "url": "https://api.mathcelebrity.com/mcp",
+      "headers": { "Authorization": "Bearer ${MATHCELEBRITY_API_KEY}" }
+    }
+  }
+}
+```
+
+**Claude on the web and desktop:** add a custom connector with the address above, choose your own OAuth client, and use the client ID `mcapp_claude` with no secret.
+
+| Tools | Access |
+|---|---|
+| `solve_math_problem`, `generate_quiz`, `get_practice_problem`, `get_anagram`, `define_math_term` | API key or sign-in |
+| `find_calculator`, `list_calculators`, `list_subjects`, `list_standards`, `list_products`, `search_faqs`, and the test result tools | None |
+
+[Setup for other assistants](https://www.mathcelebrity.com/agents/#mcp), with notes on which ones have been tested.
+
+---
+
 ## ⚡ Key Features
 
 - 🧠 **S.M.A.R.T. Algorithm** (Systematic Mathematical Algorithm Reducing Time)
