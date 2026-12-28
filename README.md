@@ -91,6 +91,8 @@ Sign up here:
 
 Each SDK's README says how to install it. All three work with an API key and with OAuth 2.0.
 
+Need another language? [Open an issue](https://github.com/mathcelebrity/api/issues/new) and tell us which one. Until then, you can call the API directly or generate a client from [openapi.yaml](openapi.yaml).
+
 ## Example with an API key
 
 ```bash
