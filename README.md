@@ -52,6 +52,21 @@ https://api.mathcelebrity.com/mcp
 }
 ```
 
+**VS Code with GitHub Copilot:** set `MATHCELEBRITY_API_KEY` in your environment and add this to `~/.copilot/mcp-config.json`:
+
+```json
+{
+  "mcpServers": {
+    "mathcelebrity": {
+      "type": "http",
+      "url": "https://api.mathcelebrity.com/mcp",
+      "headers": { "Authorization": "Bearer ${MATHCELEBRITY_API_KEY}" },
+      "tools": ["*"]
+    }
+  }
+}
+```
+
 **Claude on the web and desktop:** add a custom connector with the address above, choose your own OAuth client, and use the client ID `mcapp_claude` with no secret.
 
 | Tools | Access |
