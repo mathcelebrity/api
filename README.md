@@ -52,7 +52,7 @@ https://api.mathcelebrity.com/mcp
 }
 ```
 
-**VS Code with GitHub Copilot:** set `MATHCELEBRITY_API_KEY` in your environment and add this to `~/.copilot/mcp-config.json`:
+**VS Code with GitHub Copilot:** add this to `~/.copilot/mcp-config.json`, then sign in to MathCelebrity when VS Code asks:
 
 ```json
 {
@@ -60,11 +60,17 @@ https://api.mathcelebrity.com/mcp
     "mathcelebrity": {
       "type": "http",
       "url": "https://api.mathcelebrity.com/mcp",
-      "headers": { "Authorization": "Bearer ${MATHCELEBRITY_API_KEY}" },
+      "oauthClientId": "mcapp_vscode",
       "tools": ["*"]
     }
   }
 }
+```
+
+To use an API key instead, set `MATHCELEBRITY_API_KEY` in your environment and replace the `oauthClientId` line with:
+
+```json
+"headers": { "Authorization": "Bearer ${MATHCELEBRITY_API_KEY}" },
 ```
 
 **Claude on the web and desktop:** add a custom connector with the address above, choose your own OAuth client, and use the client ID `mcapp_claude` with no secret.
