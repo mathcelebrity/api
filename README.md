@@ -14,6 +14,7 @@
 
 ## Status
 [![Better Stack Badge](https://uptime.betterstack.com/status-badges/v1/monitor/2qdhs.svg)](https://status.mathcelebrity.com)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/mathcelebrity/api)
 
 ---
 
