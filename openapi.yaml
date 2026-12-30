@@ -2652,6 +2652,8 @@ paths:
                               - spiral-review
                               - manipulatives
                               - graph-paper
+                              - math-puzzles
+                              - formula-sheets
                             name:
                               type: string
                             description:
@@ -2683,7 +2685,7 @@ paths:
                                     type: string
                             sheet_options:
                               type: object
-                              description: 'For manipulatives and graph paper: the options of each sheet, by printable_id'
+                              description: 'For manipulatives, graph paper, math puzzles and formula sheets: the options of each sheet, by printable_id'
                               additionalProperties:
                                 type: array
                                 items:
@@ -2739,6 +2741,8 @@ paths:
           - spiral-review
           - manipulatives
           - graph-paper
+          - math-puzzles
+          - formula-sheets
       - name: calculator_id
         in: query
         required: false
@@ -2760,7 +2764,8 @@ paths:
         description: next_cursor from the page before
         schema:
           type: string
-      description: 'Searches the free sheets to print: worksheets, flashcards, task cards, exit tickets, bingo games, spiral reviews, manipulatives and graph paper. Returns the page and the PDF links.'
+      description: 'Searches the free sheets to print: worksheets, flashcards, task cards, exit tickets, bingo games, spiral reviews, manipulatives, graph paper, math puzzles and formula sheets. Returns
+        the page and the PDF links.'
   /v1/printables/worksheet:
     get:
       operationId: v1BuildWorksheet
