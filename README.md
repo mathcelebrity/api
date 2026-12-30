@@ -169,7 +169,9 @@ Programs can read the settings at https://api.mathcelebrity.com/.well-known/oaut
 | `/sudoku` | A sudoku puzzle |
 | `POST /v1/solutions` | Plain-text answer and steps |
 | `POST /v1/quizzes` | 1 to 20 questions of one calculator |
-| `POST /v1/worksheets` | A printable PDF worksheet with an answer key (API key only) |
+| `POST /v1/worksheets` | A saved printable PDF worksheet with an answer key, and its page `view_url` (API key only) |
+| `GET /v1/printables` | Finds sheets to print: worksheets, flashcards, task cards, exit tickets, manipulatives, graph paper (no key) |
+| `GET /v1/printables/worksheet` | Builds a worksheet with your topics, number of questions and versions (no key) |
 | `POST /v1/checkout/sessions` | Prepares a checkout of the yearly plan, the monthly plan or 1,000 API calls. The buyer pays on Shopify or Stripe (API key only) |
 | `GET /v1/credits` | Calls left on your key, and a payment link for more |
 | `https://api.mathcelebrity.com/mcp` | [MCP server](https://www.mathcelebrity.com/agents/#mcp) for AI assistants |

@@ -2,12 +2,11 @@
 openapi: 3.1.0
 info:
   title: MathCelebrity API
-  version: '1.35'
-  description: 'Official API for MathCelebrity math solving, content generation, quizzes, and platform information. Every endpoint accepts both GET and POST. With
-    GET, send parameters in the query string; with POST, send them as form data or as a JSON body. Other methods are refused with 403. Every endpoint except /register
-    requires an API key sent as "Authorization: Bearer YOUR_API_KEY" or "X-API-Key: YOUR_API_KEY". Apps that act for a MathCelebrity member can use OAuth 2.0 instead,
-    with an access token in "Authorization: Bearer ACCESS_TOKEN". Send one of the two, never both. If a required parameter is missing, the response has HTTP status
-    200 and a JSON body containing error_code 400. The addresses under /v1 are different: GET gives information and needs no key, POST does something and needs a
+  version: '1.46'
+  description: 'Official API for MathCelebrity math solving, content generation, quizzes, and platform information. Every endpoint accepts both GET and POST. With GET, send parameters in the query string;
+    with POST, send them as form data or as a JSON body. Other methods are refused with 403. Every endpoint except /register requires an API key sent as "Authorization: Bearer YOUR_API_KEY" or "X-API-Key:
+    YOUR_API_KEY". Apps that act for a MathCelebrity member can use OAuth 2.0 instead, with an access token in "Authorization: Bearer ACCESS_TOKEN". Send one of the two, never both. If a required parameter
+    is missing, the response has HTTP status 200 and a JSON body containing error_code 400. The addresses under /v1 are different: GET gives information and needs no key, POST does something and needs a
     key, and errors have a matching HTTP status and application/problem+json.'
   contact:
     url: https://www.mathcelebrity.com/apidocs.php
@@ -196,8 +195,8 @@ paths:
     get:
       operationId: random
       summary: Random Math Problem
-      description: Returns one practice problem, chosen at random, with its standards, common mistakes and a link to the worked solution. All parameters are optional.
-        When nothing fits, the reply has error_code 404; a wrong value gives error_code 422.
+      description: Returns one practice problem, chosen at random, with its standards, common mistakes and a link to the worked solution. All parameters are optional. When nothing fits, the reply has error_code
+        404; a wrong value gives error_code 422.
       tags:
       - generator
       security:
@@ -284,15 +283,15 @@ paths:
       - name: standard
         in: query
         required: false
-        description: 'A standard code or its start: Common Core (6.RP.A.3), TEKS, BEST, CES or SOL'
+        description: 'A standard code or its start, such as 6.RP: Common Core, TEKS, BEST, CES, SOL or the code of another state'
         schema:
           type: string
           maxLength: 40
     post:
       operationId: randomPost
       summary: Random Math Problem
-      description: Returns one practice problem, chosen at random, with its standards, common mistakes and a link to the worked solution. All parameters are optional.
-        When nothing fits, the reply has error_code 404; a wrong value gives error_code 422.
+      description: Returns one practice problem, chosen at random, with its standards, common mistakes and a link to the worked solution. All parameters are optional. When nothing fits, the reply has error_code
+        404; a wrong value gives error_code 422.
       tags:
       - generator
       security:
@@ -375,7 +374,7 @@ paths:
                 standard:
                   type: string
                   maxLength: 40
-                  description: 'A standard code or its start: Common Core (6.RP.A.3), TEKS, BEST, CES or SOL'
+                  description: 'A standard code or its start, such as 6.RP: Common Core, TEKS, BEST, CES, SOL or the code of another state'
           multipart/form-data:
             schema:
               type: object
@@ -412,7 +411,7 @@ paths:
                 standard:
                   type: string
                   maxLength: 40
-                  description: 'A standard code or its start: Common Core (6.RP.A.3), TEKS, BEST, CES or SOL'
+                  description: 'A standard code or its start, such as 6.RP: Common Core, TEKS, BEST, CES, SOL or the code of another state'
           application/json:
             schema:
               type: object
@@ -449,7 +448,7 @@ paths:
                 standard:
                   type: string
                   maxLength: 40
-                  description: 'A standard code or its start: Common Core (6.RP.A.3), TEKS, BEST, CES or SOL'
+                  description: 'A standard code or its start, such as 6.RP: Common Core, TEKS, BEST, CES, SOL or the code of another state'
   /define:
     get:
       operationId: define
@@ -685,8 +684,8 @@ paths:
     get:
       operationId: anagram
       summary: Anagram
-      description: Returns a math word, its anagram and its definition. Send a date to get the anagram of that day. Without a date it returns a random one. A day
-        without an anagram gives error_code 404; a wrong date gives error_code 422.
+      description: Returns a math word, its anagram and its definition. Send a date to get the anagram of that day. Without a date it returns a random one. A day without an anagram gives error_code 404;
+        a wrong date gives error_code 422.
       tags:
       - generator
       security:
@@ -742,8 +741,8 @@ paths:
     post:
       operationId: anagramPost
       summary: Anagram
-      description: Returns a math word, its anagram and its definition. Send a date to get the anagram of that day. Without a date it returns a random one. A day
-        without an anagram gives error_code 404; a wrong date gives error_code 422.
+      description: Returns a math word, its anagram and its definition. Send a date to get the anagram of that day. Without a date it returns a random one. A day without an anagram gives error_code 404;
+        a wrong date gives error_code 422.
       tags:
       - generator
       security:
@@ -913,8 +912,7 @@ paths:
     get:
       operationId: subjects
       summary: Subjects
-      description: Returns the math subjects with a definition and the number of calculators in each. Send a subject to get only that one. An unknown subject gives
-        error_code 422 and the list of subjects.
+      description: Returns the math subjects with a definition and the number of calculators in each. Send a subject to get only that one. An unknown subject gives error_code 422 and the list of subjects.
       tags:
       - information
       security:
@@ -963,8 +961,7 @@ paths:
     post:
       operationId: subjectsPost
       summary: Subjects
-      description: Returns the math subjects with a definition and the number of calculators in each. Send a subject to get only that one. An unknown subject gives
-        error_code 422 and the list of subjects.
+      description: Returns the math subjects with a definition and the number of calculators in each. Send a subject to get only that one. An unknown subject gives error_code 422 and the list of subjects.
       tags:
       - information
       security:
@@ -1560,8 +1557,8 @@ paths:
     get:
       operationId: standards
       summary: Standards
-      description: 'Returns the math standards of the Common Core and 50 states. The full list is about 7 MB: send a state to get only its standards, or details=no
-        to get only the sets. An unknown state, or a code that two states use, gives error_code 422.'
+      description: 'Returns the math standards of the Common Core and 50 states. The full list is about 7 MB: send a state to get only its standards, or details=no to get only the sets. An unknown state,
+        or a code that two states use, gives error_code 422.'
       tags:
       - information
       security:
@@ -1620,8 +1617,8 @@ paths:
     post:
       operationId: standardsPost
       summary: Standards
-      description: 'Returns the math standards of the Common Core and 50 states. The full list is about 7 MB: send a state to get only its standards, or details=no
-        to get only the sets. An unknown state, or a code that two states use, gives error_code 422.'
+      description: 'Returns the math standards of the Common Core and 50 states. The full list is about 7 MB: send a state to get only its standards, or details=no to get only the sets. An unknown state,
+        or a code that two states use, gives error_code 422.'
       tags:
       - information
       security:
@@ -1711,8 +1708,8 @@ paths:
     get:
       operationId: calculators
       summary: Calculators
-      description: 'Returns the calculators with everything they can do: what they solve, example problems, formulas, standards, prerequisites, common mistakes and
-        steps. Send a subject to get only its calculators. The full list is about 1.5 MB. An unknown subject gives error_code 422 and the list of subjects.'
+      description: 'Returns the calculators with everything they can do: what they solve, example problems, formulas, standards, prerequisites, common mistakes and steps. Send a subject to get only its
+        calculators. The full list is about 1.5 MB. An unknown subject gives error_code 422 and the list of subjects.'
       tags:
       - information
       security:
@@ -1762,8 +1759,8 @@ paths:
     post:
       operationId: calculatorsPost
       summary: Calculators
-      description: 'Returns the calculators with everything they can do: what they solve, example problems, formulas, standards, prerequisites, common mistakes and
-        steps. Send a subject to get only its calculators. The full list is about 1.5 MB. An unknown subject gives error_code 422 and the list of subjects.'
+      description: 'Returns the calculators with everything they can do: what they solve, example problems, formulas, standards, prerequisites, common mistakes and steps. Send a subject to get only its
+        calculators. The full list is about 1.5 MB. An unknown subject gives error_code 422 and the list of subjects.'
       tags:
       - information
       security:
@@ -2580,6 +2577,807 @@ paths:
         description: next_cursor from the page before
         schema:
           type: string
+  /v1/printables:
+    get:
+      operationId: v1Printables
+      summary: Find printables
+      tags:
+      - agents
+      security: []
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - printables
+                    - total
+                    - next_cursor
+                    - types
+                    - terms
+                    properties:
+                      printables:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Printable'
+                      total:
+                        type: integer
+                      next_cursor:
+                        type:
+                        - string
+                        - 'null'
+                      types:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - type
+                          - name
+                          - description
+                          - page_url
+                          - has_answers
+                          - options
+                          - sheet_options
+                          properties:
+                            type:
+                              type: string
+                              enum:
+                              - worksheet
+                              - flashcards
+                              - task-cards
+                              - exit-tickets
+                              - manipulatives
+                              - graph-paper
+                            name:
+                              type: string
+                            description:
+                              type: string
+                            page_url:
+                              type: string
+                              format: uri
+                            has_answers:
+                              type: boolean
+                            options:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  name:
+                                    type: string
+                                  label:
+                                    type: string
+                                  choices:
+                                    type: array
+                                    items:
+                                      type: object
+                                      properties:
+                                        value:
+                                          type: string
+                                        label:
+                                          type: string
+                                  default:
+                                    type: string
+                            sheet_options:
+                              type: object
+                              description: 'For manipulatives and graph paper: the options of each sheet, by printable_id'
+                              additionalProperties:
+                                type: array
+                                items:
+                                  type: object
+                                  properties:
+                                    name:
+                                      type: string
+                                    label:
+                                      type: string
+                                    choices:
+                                      type: array
+                                      items:
+                                        type: object
+                                        properties:
+                                          value:
+                                            type: string
+                                          label:
+                                            type: string
+                                    default:
+                                      type: string
+                      terms:
+                        type: string
+                  request_id:
+                    type: string
+                    format: uuid
+        '304':
+          description: Not changed (send If-None-Match)
+        '422':
+          $ref: '#/components/responses/V1InvalidInput'
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+      parameters:
+      - name: q
+        in: query
+        required: false
+        description: Words to look for in the title, type and subject
+        schema:
+          type: string
+          maxLength: 200
+      - name: type
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - worksheet
+          - flashcards
+          - task-cards
+          - exit-tickets
+          - manipulatives
+          - graph-paper
+      - name: calculator_id
+        in: query
+        required: false
+        description: Only sheets on the topic of this calculator
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
+      - name: cursor
+        in: query
+        required: false
+        description: next_cursor from the page before
+        schema:
+          type: string
+      description: 'Searches the free sheets to print: worksheets, flashcards, task cards, exit tickets, manipulatives and graph paper. Returns the page and the PDF links.'
+  /v1/printables/worksheet:
+    get:
+      operationId: v1BuildWorksheet
+      summary: Build a worksheet
+      tags:
+      - agents
+      security: []
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    $ref: '#/components/schemas/BuiltWorksheet'
+                  request_id:
+                    type: string
+                    format: uuid
+        '304':
+          description: Not changed (send If-None-Match)
+        '422':
+          $ref: '#/components/responses/V1InvalidInput'
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+      parameters:
+      - name: calculator_ids
+        in: query
+        required: true
+        description: 'One to five calculator IDs with commas between them, such as 1,173. For a fixed number of questions of a topic: 1:6,173:4'
+        schema:
+          type: string
+      - name: questions
+        in: query
+        required: false
+        description: In one version
+        schema:
+          type: integer
+          minimum: 5
+          maximum: 50
+          default: 10
+      - name: versions
+        in: query
+        required: false
+        description: All versions together can have 200 questions
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 10
+          default: 1
+      - name: answer_type
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - free_response
+          - multiple_choice
+          default: free_response
+      - name: order
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - mixed
+          - by_topic
+          default: mixed
+      - name: room_for_work
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - small
+          - medium
+          - large
+          default: medium
+      - name: paper
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - letter
+          - a4
+          default: letter
+      - name: question_set
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 1
+      - name: title
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 60
+      description: 'Puts together a worksheet of one to five topics, 5 to 50 questions and up to 10 versions, with an answer key. Returns links. Nothing is saved: the links hold the whole order.'
+  /v1/verification/status:
+    get:
+      operationId: v1VerificationStatus
+      summary: Latest test results
+      tags:
+      - agents
+      security: []
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    $ref: '#/components/schemas/VerificationStatus'
+                  request_id:
+                    type: string
+                    format: uuid
+        '304':
+          description: Not changed (send If-None-Match)
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+      description: The latest published test run whatever its result, the last release that passed, and the coverage. These are our own automated tests of a fixed list of problems. They do not prove that
+        every possible problem is answered correctly.
+  /v1/verification/calculator/{calculator_id}:
+    get:
+      operationId: v1VerificationCalculator
+      summary: Tests of one calculator
+      tags:
+      - agents
+      security: []
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CalculatorVerification'
+                  request_id:
+                    type: string
+                    format: uuid
+        '304':
+          description: Not changed (send If-None-Match)
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+        '404':
+          $ref: '#/components/responses/V1NotFound'
+      parameters:
+      - name: calculator_id
+        in: path
+        required: true
+        description: From /v1/calculators
+        schema:
+          type: integer
+          minimum: 1
+      description: Whether the published tests cover a calculator, and how many of its test problems passed. These are our own automated tests of a fixed list of problems. They do not prove that every possible
+        problem is answered correctly.
+  /v1/verification/history:
+    get:
+      operationId: v1VerificationHistory
+      summary: Published test reports
+      tags:
+      - agents
+      security: []
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - schema_version
+                    - runs
+                    - total
+                    - next_cursor
+                    - note
+                    properties:
+                      schema_version:
+                        type: integer
+                      runs:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/VerificationRun'
+                      total:
+                        type: integer
+                      next_cursor:
+                        type:
+                        - string
+                        - 'null'
+                      note:
+                        type: string
+                        description: What the numbers mean and do not mean
+                  request_id:
+                    type: string
+                    format: uuid
+        '304':
+          description: Not changed (send If-None-Match)
+        '422':
+          $ref: '#/components/responses/V1InvalidInput'
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+      parameters:
+      - name: scope
+        in: query
+        required: false
+        description: Leave it out for both
+        schema:
+          type: string
+          enum:
+          - correctness
+          - speed
+      - name: status
+        in: query
+        required: false
+        description: Leave it out for all
+        schema:
+          type: string
+          enum:
+          - passed
+          - failed
+          - error
+      - name: limit
+        in: query
+        required: false
+        description: Rows on a page
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
+      - name: cursor
+        in: query
+        required: false
+        description: next_cursor from the page before
+        schema:
+          type: string
+      description: Test and speed reports, newest first, also those that failed.
+  /v1/verification/coverage:
+    get:
+      operationId: v1VerificationCoverage
+      summary: Test coverage
+      tags:
+      - agents
+      security: []
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - schema_version
+                    - dimension
+                    - run_id
+                    - finished_at
+                    - stale
+                    - active
+                    properties:
+                      schema_version:
+                        type: integer
+                      dimension:
+                        type: string
+                        enum:
+                        - calculator
+                        - subject
+                        - pattern
+                      run_id:
+                        type: string
+                      finished_at:
+                        type: string
+                        format: date-time
+                      stale:
+                        type: boolean
+                        description: True when the latest run is more than 45 days old
+                      active:
+                        type: integer
+                      answer_checked:
+                        type: integer
+                      any_test:
+                        type: integer
+                      tested:
+                        type: integer
+                      all_passed:
+                        type: integer
+                      calculators:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/VerificationCoverageLine'
+                      subjects:
+                        type: array
+                        items:
+                          type: object
+                      total:
+                        type: integer
+                      next_cursor:
+                        type:
+                        - string
+                        - 'null'
+                      note:
+                        type: string
+                        description: What the numbers mean and do not mean
+                  request_id:
+                    type: string
+                    format: uuid
+        '304':
+          description: Not changed (send If-None-Match)
+        '422':
+          $ref: '#/components/responses/V1InvalidInput'
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+      parameters:
+      - name: dimension
+        in: query
+        required: false
+        description: What to count by. limit and cursor work for calculators.
+        schema:
+          type: string
+          enum:
+          - calculator
+          - subject
+          - pattern
+          default: calculator
+      - name: limit
+        in: query
+        required: false
+        description: Rows on a page
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
+      - name: cursor
+        in: query
+        required: false
+        description: next_cursor from the page before
+        schema:
+          type: string
+      description: By calculator (default), by subject, or the totals for PatternIQ rules, which have no public numbers.
+  /v1/verification/runs/{run_id}:
+    get:
+      operationId: v1VerificationRun
+      summary: One test report
+      tags:
+      - agents
+      security: []
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - report
+                    - report_url
+                    properties:
+                      report:
+                        type: object
+                      report_url:
+                        type: string
+                  request_id:
+                    type: string
+                    format: uuid
+        '304':
+          description: Not changed (send If-None-Match)
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+        '404':
+          $ref: '#/components/responses/V1NotFound'
+      parameters:
+      - name: run_id
+        in: path
+        required: true
+        description: From /v1/verification/history
+        schema:
+          type: string
+          format: uuid
+      description: The full published report. Its fields are described by the schemas in the public repository.
+  /v1/verification/performance:
+    get:
+      operationId: v1VerificationPerformance
+      summary: Speed measurements
+      tags:
+      - agents
+      security: []
+      x-rate-limit-per-minute: 60
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - request_id
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - schema_version
+                    - calculator_id
+                    - unit
+                    - measurements
+                    - total
+                    - next_cursor
+                    - note
+                    properties:
+                      schema_version:
+                        type: integer
+                      calculator_id:
+                        type:
+                        - integer
+                        - 'null'
+                      unit:
+                        type: string
+                      measurements:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/VerificationMeasurement'
+                      total:
+                        type: integer
+                      next_cursor:
+                        type:
+                        - string
+                        - 'null'
+                      note:
+                        type: string
+                        description: What the numbers mean and do not mean
+                  request_id:
+                    type: string
+                    format: uuid
+        '304':
+          description: Not changed (send If-None-Match)
+        '422':
+          $ref: '#/components/responses/V1InvalidInput'
+        '429':
+          $ref: '#/components/responses/V1TooManyRequests'
+        '503':
+          $ref: '#/components/responses/V1Unavailable'
+        '404':
+          $ref: '#/components/responses/V1NotFound'
+      parameters:
+      - name: dimension
+        in: query
+        required: false
+        description: calculator needs calculator_id
+        schema:
+          type: string
+          enum:
+          - all
+          - calculator
+      - name: calculator_id
+        in: query
+        required: false
+        description: One calculator, from /v1/calculators. Leave it out for all measured problems.
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        description: Rows on a page
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
+      - name: cursor
+        in: query
+        required: false
+        description: next_cursor from the page before
+        schema:
+          type: string
+      description: Time of the whole calculator page program in microseconds on a development computer, newest first. Not the time of the mathematics alone, and not of the public website.
   /v1/status:
     get:
       operationId: v1Status
@@ -2672,7 +3470,7 @@ paths:
     post:
       operationId: v1Solve
       summary: Solve a problem
-      description: Returns the answer and the steps for one math problem, as plain text.
+      description: Returns the answer and the steps for one math problem, as plain text, with one short final_answer when there is one.
       tags:
       - agents
       security:
@@ -2814,8 +3612,9 @@ paths:
   /v1/worksheets:
     post:
       operationId: v1Worksheet
-      summary: Make a worksheet
-      description: Makes a printable PDF worksheet with 10 problems of one calculator, and an answer key. At most 200 a day for one API key.
+      summary: Get a worksheet
+      description: Gives a ready-made printable PDF worksheet with 10 problems of one calculator, and an answer key. view_url is its page with a preview and print buttons. At most 200 a day for one API
+        key.
       tags:
       - agents
       security:
@@ -2833,7 +3632,7 @@ paths:
               answer_type: multiple_choice
       responses:
         '201':
-          description: Made
+          description: The worksheet
           headers:
             X-Request-ID:
               schema:
@@ -2918,8 +3717,8 @@ paths:
     post:
       operationId: v1SchoolQuote
       summary: Request a school quote
-      description: Saves the contact details and returns an official quote with PDF links. Use it only after the person has checked every detail and asked for the
-        quote. It does not place an order. At most 10 a day for one API key. Without a key, use the form in a browser.
+      description: Saves the contact details and returns an official quote with PDF links. Use it only after the person has checked every detail and asked for the quote. It does not place an order. At most
+        10 a day for one API key. Without a key, use the form in a browser.
       tags:
       - agents
       security:
@@ -3017,8 +3816,7 @@ paths:
     get:
       operationId: oauthAuthorize
       summary: Ask a member to connect an app
-      description: Open this in the member's browser. The member signs in on www.mathcelebrity.com, answers there and returns to redirect_uri with code, state and
-        iss, or with error. Send no field twice.
+      description: Open this in the member's browser. The member signs in on www.mathcelebrity.com, answers there and returns to redirect_uri with code, state and iss, or with error. Send no field twice.
       tags:
       - oauth
       security: []
@@ -3090,8 +3888,7 @@ paths:
     post:
       operationId: oauthToken
       summary: Get or renew an access token
-      description: Send form fields, not JSON. A confidential app signs in with HTTP Basic (client ID and secret). A public app sends client_id as a field. Access
-        tokens work for 10 minutes.
+      description: Send form fields, not JSON. A confidential app signs in with HTTP Basic (client ID and secret). A public app sends client_id as a field. Access tokens work for 10 minutes.
       tags:
       - oauth
       security: []
@@ -3205,8 +4002,8 @@ paths:
     post:
       operationId: v1CheckoutCreate
       summary: Prepare a checkout
-      description: 'Prepares a checkout of the yearly plan (Shopify), the monthly plan (Stripe) or 1,000 API calls for this key (Stripe) and returns the link for
-        the buyer. It charges nothing: the buyer checks the final amount and pays there. At most 50 a day for one API key.'
+      description: 'Prepares a checkout of the yearly plan (Shopify), the monthly plan (Stripe) or 1,000 API calls for this key (Stripe) and returns the link for the buyer. It charges nothing: the buyer
+        checks the final amount and pays there. At most 50 a day for one API key.'
       tags:
       - agents
       security:
@@ -3350,8 +4147,7 @@ paths:
     get:
       operationId: v1Credits
       summary: See the calls left
-      description: Tells how many prepaid calls are left on this API key, and gives the payment link for 1,000 more. It charges nothing. Each key starts with 100
-        free calls.
+      description: Tells how many prepaid calls are left on this API key, and gives the payment link for 1,000 more. It charges nothing. Each key starts with 100 free calls.
       tags:
       - agents
       security:
@@ -3403,8 +4199,8 @@ components:
       description: The same MathCelebrity API key in its own header.
     MathCelebrityOAuth:
       type: oauth2
-      description: Authorization code with PKCE (S256 only) and a state value are required. An app is registered at https://www.mathcelebrity.com/developer-apps.php
-        and works for other people after MathCelebrity has reviewed it. Client credentials are for confidential apps that MathCelebrity has allowed to use them.
+      description: Authorization code with PKCE (S256 only) and a state value are required. An app is registered at https://www.mathcelebrity.com/developer-apps.php and works for other people after MathCelebrity
+        has reviewed it. Client credentials are for confidential apps that MathCelebrity has allowed to use them.
       flows:
         authorizationCode:
           authorizationUrl: https://api.mathcelebrity.com/oauth/authorize
@@ -3906,6 +4702,9 @@ components:
       required:
       - problem
       - answer
+      - final_answer
+      - answer_type
+      - confidence
       - steps
       - calculator
       - subject
@@ -3917,6 +4716,32 @@ components:
           type: string
         answer:
           type: string
+        final_answer:
+          type:
+          - string
+          - 'null'
+          description: 'One short answer, such as x = 20. Null when no single answer can be named: then read answer and the steps.'
+        answer_type:
+          type:
+          - string
+          - 'null'
+          enum:
+          - number
+          - fraction
+          - percent
+          - point
+          - equation
+          - inequality
+          - expression
+          - text
+          - null
+        confidence:
+          type: string
+          enum:
+          - exact
+          - picked
+          - none
+          description: 'exact: the calculator gave one result. picked: one of several results, chosen by a word in the problem. none: final_answer is null.'
         steps:
           type: array
           items:
@@ -4019,6 +4844,7 @@ components:
       - title
       - answer_type
       - problem_count
+      - view_url
       - student_url
       - answer_key_url
       - download_url
@@ -4035,6 +4861,10 @@ components:
           type: string
         problem_count:
           type: integer
+        view_url:
+          type: string
+          format: uri
+          description: 'The page of the worksheet: preview, print, open and download. Give this one to a person.'
         student_url:
           type: string
           format: uri
@@ -4250,7 +5080,6 @@ components:
           enum:
           - General Fund
           - Title I
-          - ESSER
           - State Funding
           - ESA
           - Grant
@@ -4474,6 +5303,11 @@ components:
       properties:
         random_problem:
           type: string
+        expected_result:
+          type:
+          - string
+          - 'null'
+          description: The answer, short where possible. Null when we have none. Do not show it to a student before they have tried the problem.
         solution_url:
           type: string
           description: The worked solution
@@ -4508,6 +5342,11 @@ components:
           type: array
           items:
             type: string
+        standards:
+          type: array
+          description: All standards linked to this calculator, one entry for each set that has any
+          items:
+            $ref: '#/components/schemas/StandardSet'
         keywords:
           type: array
           items:
@@ -4661,6 +5500,11 @@ components:
           items:
             type: string
           description: Virginia
+        standards:
+          type: array
+          description: All standards linked to this calculator, one entry for each set that has any
+          items:
+            $ref: '#/components/schemas/StandardSet'
         input_fields:
           type: array
           items:
@@ -4749,6 +5593,391 @@ components:
                       type: string
                       description: In plain text
         result:
+          type: string
+    StandardSet:
+      type: object
+      properties:
+        state_id:
+          type: string
+          description: The id of the set in /standards
+        standard_name:
+          type: string
+        standard_code:
+          type: string
+          description: Such as CCSS, TEKS or CACCSSM
+        standards:
+          type: array
+          items:
+            type: string
+    VerificationRun:
+      type: object
+      required:
+      - run_id
+      - scope
+      - release_id
+      - suite_version
+      - status
+      - finished_at
+      - planned
+      - passed
+      - failed
+      - not_completed
+      - median_us
+      - p95_us
+      - report_url
+      - report_json_url
+      properties:
+        run_id:
+          type: string
+          format: uuid
+        scope:
+          type: string
+          enum:
+          - correctness
+          - speed
+        release_id:
+          type: string
+        suite_version:
+          type: string
+          description: Version of the test list
+        status:
+          type: string
+          enum:
+          - passed
+          - failed
+          - error
+          description: 'error: the run was not completed'
+        finished_at:
+          type: string
+          format: date-time
+        planned:
+          type: integer
+        passed:
+          type: integer
+        failed:
+          type: integer
+        not_completed:
+          type: integer
+          description: Errors, skipped and missing problems
+        median_us:
+          type:
+          - integer
+          - 'null'
+          description: Microseconds, speed runs only
+        p95_us:
+          type:
+          - integer
+          - 'null'
+        report_url:
+          type: string
+          format: uri
+        report_json_url:
+          type: string
+          format: uri
+    VerificationStatus:
+      type: object
+      required:
+      - schema_version
+      - status
+      - stale
+      - stale_after_days
+      - latest_attempt
+      - latest_verified_release
+      - latest_benchmark
+      - answer_checked_problems
+      - unchanged_only_problems
+      - calculators
+      - pattern_rules
+      - methodology_url
+      - repository_url
+      - note
+      properties:
+        schema_version:
+          type: integer
+        status:
+          type: string
+          description: Of the latest run
+        stale:
+          type: boolean
+          description: True when the latest run is more than 45 days old
+        stale_after_days:
+          type: integer
+        latest_attempt:
+          $ref: '#/components/schemas/VerificationRun'
+        latest_verified_release:
+          oneOf:
+          - $ref: '#/components/schemas/VerificationRun'
+          - type: 'null'
+          description: The last release that passed the full approved list
+        latest_benchmark:
+          oneOf:
+          - $ref: '#/components/schemas/VerificationRun'
+          - type: 'null'
+        answer_checked_problems:
+          type: integer
+          description: Compared with an answer worked out apart from our calculators
+        unchanged_only_problems:
+          type: integer
+          description: Compared only with our own earlier answer
+        calculators:
+          type: object
+          required:
+          - active
+          - answer_checked
+          - any_test
+          properties:
+            active:
+              type: integer
+            answer_checked:
+              type: integer
+            any_test:
+              type: integer
+        pattern_rules:
+          type: object
+          required:
+          - active
+          - tested
+          properties:
+            active:
+              type: integer
+            tested:
+              type: integer
+        methodology_url:
+          type: string
+        repository_url:
+          type: string
+        note:
+          type: string
+          description: What the numbers mean and do not mean
+    VerificationCoverageLine:
+      type: object
+      required:
+      - calculator_id
+      - title
+      - subject
+      - covered
+      - answer_checked_problems
+      - unchanged_only_problems
+      - passed
+      - not_passed
+      properties:
+        calculator_id:
+          type: integer
+        title:
+          type: string
+        subject:
+          type: string
+        covered:
+          type: boolean
+          description: At least one answer was compared with one worked out apart from our calculators. False means not checked yet, not wrong.
+        answer_checked_problems:
+          type: integer
+        unchanged_only_problems:
+          type: integer
+        passed:
+          type: integer
+        not_passed:
+          type: integer
+    CalculatorVerification:
+      type: object
+      required:
+      - schema_version
+      - calculator_id
+      - title
+      - subject
+      - covered
+      - answer_checked_problems
+      - unchanged_only_problems
+      - passed
+      - not_passed
+      - page_url
+      - last_run
+      - page_time_us
+      - stale
+      - note
+      properties:
+        schema_version:
+          type: integer
+        calculator_id:
+          type: integer
+        title:
+          type: string
+        subject:
+          type: string
+        covered:
+          type: boolean
+          description: At least one answer was compared with one worked out apart from our calculators. False means not checked yet, not wrong.
+        answer_checked_problems:
+          type: integer
+        unchanged_only_problems:
+          type: integer
+        passed:
+          type: integer
+        not_passed:
+          type: integer
+        page_url:
+          type: string
+        last_run:
+          oneOf:
+          - $ref: '#/components/schemas/VerificationRun'
+          - type: 'null'
+          description: Null when no test uses this calculator
+        page_time_us:
+          type:
+          - integer
+          - 'null'
+          description: Median time of the page program in microseconds
+        stale:
+          type: boolean
+          description: True when the latest run is more than 45 days old
+        note:
+          type: string
+          description: What the numbers mean and do not mean
+    VerificationMeasurement:
+      type: object
+      required:
+      - run_id
+      - release_id
+      - finished_at
+      - status
+      - timing_profile_id
+      - suite_version
+      - median_us
+      - p95_us
+      - measured_problems
+      - planned_problems
+      - baseline_run_id
+      - time_reduction_percent
+      properties:
+        run_id:
+          type: string
+        release_id:
+          type: string
+        finished_at:
+          type: string
+          format: date-time
+        status:
+          type: string
+        timing_profile_id:
+          type: string
+          description: Only compare measurements with the same profile
+        suite_version:
+          type: string
+        median_us:
+          type:
+          - integer
+          - 'null'
+        p95_us:
+          type:
+          - integer
+          - 'null'
+          description: Null for one calculator
+        measured_problems:
+          type: integer
+        planned_problems:
+          type: integer
+        baseline_run_id:
+          type:
+          - string
+          - 'null'
+        time_reduction_percent:
+          type:
+          - number
+          - 'null'
+          description: 'Positive: faster than the baseline. Null when nothing can be compared.'
+    Printable:
+      type: object
+      required:
+      - printable_id
+      - type
+      - title
+      - calculator_id
+      - subject
+      - page_url
+      - pdf_url
+      - answers_pdf_url
+      properties:
+        printable_id:
+          type: string
+        type:
+          type: string
+        title:
+          type: string
+        calculator_id:
+          type:
+          - integer
+          - 'null'
+        subject:
+          type: string
+        page_url:
+          type: string
+          format: uri
+        pdf_url:
+          type: string
+          format: uri
+        answers_pdf_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+    BuiltWorksheet:
+      type: object
+      required:
+      - title
+      - questions
+      - versions
+      - topics
+      - answer_type
+      - question_set
+      - question_sets
+      - check_code
+      - page_url
+      - student_pdf_url
+      - answers_pdf_url
+      - terms
+      properties:
+        title:
+          type: string
+        questions:
+          type: integer
+          description: In one version
+        versions:
+          type: integer
+        topics:
+          type: array
+          items:
+            type: object
+            required:
+            - calculator_id
+            - title
+            - questions
+            properties:
+              calculator_id:
+                type: integer
+              title:
+                type: string
+              questions:
+                type: integer
+        answer_type:
+          type: string
+        question_set:
+          type: integer
+        question_sets:
+          type: integer
+          description: How many different sets this choice has
+        check_code:
+          type: string
+          description: Printed on the questions and on the answers, so that you can see they belong together
+        page_url:
+          type: string
+          description: The page to give to a person
+        student_pdf_url:
+          type: string
+          description: Questions only
+        answers_pdf_url:
+          type: string
+          description: Questions and answer key, for the teacher
+        terms:
           type: string
   responses:
     BadRequest:
