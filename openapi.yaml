@@ -2,7 +2,7 @@
 openapi: 3.1.0
 info:
   title: MathCelebrity API
-  version: '1.46'
+  version: '1.47'
   description: 'Official API for MathCelebrity math solving, content generation, quizzes, and platform information. Every endpoint accepts both GET and POST. With GET, send parameters in the query string;
     with POST, send them as form data or as a JSON body. Other methods are refused with 403. Every endpoint except /register requires an API key sent as "Authorization: Bearer YOUR_API_KEY" or "X-API-Key:
     YOUR_API_KEY". Apps that act for a MathCelebrity member can use OAuth 2.0 instead, with an access token in "Authorization: Bearer ACCESS_TOKEN". Send one of the two, never both. If a required parameter
@@ -2648,6 +2648,8 @@ paths:
                               - flashcards
                               - task-cards
                               - exit-tickets
+                              - math-bingo
+                              - spiral-review
                               - manipulatives
                               - graph-paper
                             name:
@@ -2733,6 +2735,8 @@ paths:
           - flashcards
           - task-cards
           - exit-tickets
+          - math-bingo
+          - spiral-review
           - manipulatives
           - graph-paper
       - name: calculator_id
@@ -2756,7 +2760,7 @@ paths:
         description: next_cursor from the page before
         schema:
           type: string
-      description: 'Searches the free sheets to print: worksheets, flashcards, task cards, exit tickets, manipulatives and graph paper. Returns the page and the PDF links.'
+      description: 'Searches the free sheets to print: worksheets, flashcards, task cards, exit tickets, bingo games, spiral reviews, manipulatives and graph paper. Returns the page and the PDF links.'
   /v1/printables/worksheet:
     get:
       operationId: v1BuildWorksheet
