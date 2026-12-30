@@ -2,7 +2,7 @@
 openapi: 3.1.0
 info:
   title: MathCelebrity API
-  version: '1.47'
+  version: '1.49'
   description: 'Official API for MathCelebrity math solving, content generation, quizzes, and platform information. Every endpoint accepts both GET and POST. With GET, send parameters in the query string;
     with POST, send them as form data or as a JSON body. Other methods are refused with 403. Every endpoint except /register requires an API key sent as "Authorization: Bearer YOUR_API_KEY" or "X-API-Key:
     YOUR_API_KEY". Apps that act for a MathCelebrity member can use OAuth 2.0 instead, with an access token in "Authorization: Bearer ACCESS_TOKEN". Send one of the two, never both. If a required parameter
@@ -2844,7 +2844,9 @@ paths:
           enum:
           - free_response
           - multiple_choice
+          - find_mistakes
           default: free_response
+        description: find_mistakes shows an answer to each question, often a wrong one. The student decides if it is right and corrects it.
       - name: order
         in: query
         required: false
@@ -2873,6 +2875,56 @@ paths:
           - letter
           - a4
           default: letter
+      - name: answer_key
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - answers
+          - steps
+          default: answers
+        description: steps also prints the worked steps of each question that has them. At most 50 questions in all versions together.
+      - name: worked_example
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - 'no'
+          - 'yes'
+          default: 'no'
+        description: yes puts one solved question, which is not scored, at the top of the student sheet. Not every topic has one.
+      - name: text_size
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - normal
+          - large
+          default: normal
+        description: large is for large print.
+      - name: name_lines
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - 'yes'
+          - 'no'
+          default: 'yes'
+        description: Empty lines for name, date and score.
+      - name: ink
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - normal
+          - save
+          default: normal
+        description: save prints in black only, without the color logo.
       - name: question_set
         in: query
         required: false
@@ -5937,6 +5989,8 @@ components:
       - versions
       - topics
       - answer_type
+      - answer_key
+      - worked_example
       - question_set
       - question_sets
       - check_code
@@ -5969,6 +6023,16 @@ components:
                 type: integer
         answer_type:
           type: string
+        answer_key:
+          type: string
+          enum:
+          - answers
+          - steps
+        worked_example:
+          type: string
+          enum:
+          - 'no'
+          - 'yes'
         question_set:
           type: integer
         question_sets:
